@@ -26,6 +26,22 @@ b_model = BernoulliNB(
     class_prior = None
 )
 
+c_model = BernoulliNB(
+    alpha = 0.1,
+    force_alpha = True,
+    binarize = None,
+    fit_prior = False,
+    class_prior = None
+)
+
+d_model = BernoulliNB(
+    alpha = 1.0,
+    force_alpha = True,
+    binarize = None,
+    fit_prior = False,
+    class_prior = None
+)
+
 results_path = Path("results/dependent_results")
 results_path.mkdir(parents = True, exist_ok = True)
 
@@ -79,7 +95,7 @@ final_df.to_csv("results/dependent_results/dependent_results013.csv", index = Tr
 
 # [===================================================================================================]
 
-# 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
+# TEST 2: 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
 # Single Root Tree
 
 dataset_02 = pd.read_csv("data/dependent_datasets/dependent_data02.csv")
@@ -89,7 +105,7 @@ final_df.to_csv("results/dependent_results/dependent_results02.csv", index = Tru
 
 # [===================================================================================================]
 
-# 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
+# TEST 3: 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
 # Multi Root Tree
 
 dataset_03 = pd.read_csv("data/dependent_datasets/dependent_data03.csv")
@@ -134,15 +150,26 @@ final_df.to_csv("results/dependent_results/dependent_results06.csv", index = Tru
 
 # [===================================================================================================]
 
-dataset_07 = pd.read_csv("data/dependent_datasets/dependent_data07.csv")
+dataset_071 = pd.read_csv("data/dependent_datasets/dependent_data071.csv")
+dataset_072 = pd.read_csv("data/dependent_datasets/dependent_data072.csv")
 
-# TEST 7: More +/- Dependence
-# With Test 3's Multi-Dag [5 Root] Tree
-# Instead of 50% Neutral, 35% Positive, and 15% Negative dependence mode proportions
-# It is now 50% Positive, 30% Negative and 20% Neutral
+# TEST 7.1: Smoothing Differences [Lower Observations]
 
-final_df = dependent_model_run(b_model, dataset_07, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results07.csv", index = True)
+# 0.1 vs 1 [Laplace] Smoothing, standard settings and split
+# 1000 observations to observe higher sensitivity
+
+final_df1 = dependent_model_run(a_model, dataset_071, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df1.to_csv("results/dependent_results/dependent_results071.csv", index = True)
+final_df2 = dependent_model_run(b_model, dataset_071, 0.2, 7, "Class", "Not Spam", "Spam")
+final_df2.to_csv("results/dependent_results/dependent_results072.csv", index = True)
+
+# Test 7.2: Smoothing Differences [Lower Observations + Imbalanced Class Priors]
+# 0.95 Not-Spam vs 0.05 Spam
+
+final_df1 = dependent_model_run(a_model, dataset_072, 0.2, 6, "Class", "Not Spam", "Spam")
+final_df1.to_csv("results/dependent_results/dependent_results071.csv", index = True)
+final_df2 = dependent_model_run(b_model, dataset_072, 0.2, 8, "Class", "Not Spam", "Spam")
+final_df2.to_csv("results/dependent_results/dependent_results072.csv", index = True)
 
 # [===================================================================================================]
 
@@ -170,11 +197,51 @@ final_df.to_csv("results/dependent_results/dependent_results09.csv", index = Tru
 
 dataset_10 = pd.read_csv("data/dependent_datasets/dependent_data10.csv")
 
-# TEST 9: Poor Priors #2
-# With Test 3's Multi-Dag [5 Root] Tree
-# What if Spam is instead 0.95, and Not Spam is 0.05?
+# TEST 10: Fit Priors Off
+# 0.1 vs 1 Smoothing
+# Standard settings
 
-final_df = dependent_model_run(b_model, dataset_10, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results10.csv", index = True)
+final_df1 = dependent_model_run(c_model, dataset_10, 0.2, 9, "Class", "Not Spam", "Spam")
+final_df1.to_csv("results/dependent_results/dependent_results101.csv", index = True)
+final_df2 = dependent_model_run(d_model, dataset_10, 0.2, 9, "Class", "Not Spam", "Spam")
+final_df2.to_csv("results/dependent_results/dependent_results102.csv", index = True)
 
 # [===================================================================================================]
+
+# DISCORD DATASET QUERY INFORMATION TESTS
+# 0.89 Not-Spam vs 0.11 Spam Class Priors
+# 201 Spam Observations, 1629 Not-Spam Observations
+
+# [===================================================================================================]
+
+dataset_11 = pd.read_csv("data/dependent_datasets/dependent_data11.csv")
+
+# TEST 11: 0.1 Smoothing and Fit Priors True
+
+final_df = dependent_model_run(a_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results111.csv", index = True)
+
+# TEST 12: 1 Smoothing  and Fit Priors True
+
+final_df = dependent_model_run(b_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results112.csv", index = True)
+
+# TEST 13: 0.1 Smoothing and Fit Priors False
+
+final_df = dependent_model_run(c_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results113.csv", index = True)
+
+# TEST 14: 1 Smoothing and Fit Priors False
+
+final_df = dependent_model_run(d_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results114.csv", index = True)
+
+# TEST 15: 0.1 Smoothing, 0.5 TT Split, Fit Priors False
+
+final_df = dependent_model_run(c_model, dataset_11, 0.5, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results115.csv", index = True)
+
+# TEST 16: 1 Smoothing, 0.5 TT Split, Fit Priors False
+
+final_df = dependent_model_run(d_model, dataset_11, 0.5, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results116.csv", index = True)

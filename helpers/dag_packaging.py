@@ -110,7 +110,7 @@ def compose_dags(dags):
 # | max_children: The maximum number of children a node can have (presumably same as when simple_dag_generator() was called)
 # | max_children: The maximum number of parents a node can have (to prevent incomputable densities when probability tables are created)
 
-def add_dependency_edges(dag, connection_probability, random_state=None,
+def add_dependency_edges(dag, connection_probability, random_state = None,
                          max_children = 5, max_parents = 5):
 
     rng = np.random.default_rng(random_state)
@@ -279,7 +279,7 @@ def generate_dag_cpts(
     for node in nx.topological_sort(dag):
 
         parents = list(dag.predecessors(node))
-        configurations = list(product([0, 1], repeat=len(parents)))
+        configurations = list(product([0, 1], repeat = len(parents)))
 
         reference = generate_reference_probability(rng, reference_min, reference_max)
 

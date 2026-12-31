@@ -151,17 +151,26 @@ dag_06 = dag_cpt_synthesizer(
 
 # [===================================================================================================]
 
-# Test 7: Neutral dependence proportion is lowered, and Positive and Negative dependence modes are more frequent
-# More Positive and Negative Dependence
+# Test 7: Smoothing differences are compared for 1000 observations
 
-dag_07 = dag_cpt_synthesizer(
+dag_071 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_07.graphml",
-    4000, 6000,
+    "data/dependent_graphs/dag_071.graphml",
+    400, 600,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data07.csv",
-    (0.5, 0.3, 0.2),
-    "dependent_props_07"
+    "data/dependent_datasets/dependent_data071.csv",
+    (0.35, 0.15, 0.5),
+    "dependent_props_071"
+)
+
+dag_072 = dag_cpt_synthesizer(
+    5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
+    "data/dependent_graphs/dag_072.graphml",
+    50, 950,
+    "data/proportion_dictionaries/dependent_proportions",
+    "data/dependent_datasets/dependent_data072.csv",
+    (0.35, 0.15, 0.5),
+    "dependent_props_072"
 )
 
 # [===================================================================================================]
@@ -196,17 +205,34 @@ dag_09 = dag_cpt_synthesizer(
 
 # [===================================================================================================]
 
-# Test 10: Test 4's ambivalence, but the priors are equalized as well
-# What if the priors were equal too?
+# Test 10: Fit Priors False
 
 dag_10 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
     "data/dependent_graphs/dag_10.graphml",
-    5000, 5000,
+    50, 950,
     "data/proportion_dictionaries/dependent_proportions",
     "data/dependent_datasets/dependent_data10.csv",
-    (0.0, 0.0, 1.00),
+    (0.35, 0.15, 0.50),
     "dependent_props_10"
+)
+
+# [===================================================================================================]
+
+# DISCORD SYNTHETIC BAYESIAN NETWORK AND DATASET
+
+# [===================================================================================================]
+
+# Test 11: Knowing the class priors, observation counts and feature overlap, the following structure and CPT distribution is proposed:
+
+dag_11 = dag_cpt_synthesizer(
+    5, ["A", "B", "C", "D", "E"], 3, 0.2, 50,
+    "data/dependent_graphs/dag_11.graphml",
+    201, 1629,
+    "data/proportion_dictionaries/dependent_proportions",
+    "data/dependent_datasets/dependent_data11.csv",
+    (0.35, 0.15, 0.5),
+    "dependent_props_11"
 )
 
 # [===================================================================================================]

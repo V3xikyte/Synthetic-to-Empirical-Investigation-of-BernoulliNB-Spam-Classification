@@ -74,7 +74,7 @@ def dependent_model_run(model, df, t_size, r_state, classifier, negative_label, 
     y = df[classifier]
 
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size = t_size, random_state = r_state, stratify = y
+X, y, test_size = t_size, random_state = r_state, stratify = y
     )
 
     model.fit(X_train, y_train)
@@ -90,3 +90,29 @@ def dependent_model_run(model, df, t_size, r_state, classifier, negative_label, 
     testing_metrics = metric_computer(testing_matrix, len(y_test))
 
     return dependent_results_dataframe(training_metrics, testing_metrics)
+
+# Elaborate on this
+
+def real_world_model_run(
+    model, X, y, t_size, r_state, negative_label, positive_label
+):
+    # Train-Test Split and Setup
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size = t_size, random_state = r_state, stratify = y
+        )
+
+    model.fit(X_train, y_train)
+
+    y_train_pred = model.predict(X_train)
+    y_test_pred = model.predict(X_test)
+
+    training_matrix = confusion_matrix(y_train, y_train_pred, labels = [negative_label, positive_label])
+    testing_matrix = confusion_matrix(y_test, y_test_pred, labels = [negative_label, positive_label])
+
+    # Compute performance metrics
+    training_metrics = metric_computer(training_matrix, len(y_train))
+    testing_metrics = metric_computer(testing_matrix, len(y_test))
+
+    return dependent_results_dataframe(
+        training_metrics, testing_metrics
+    )
