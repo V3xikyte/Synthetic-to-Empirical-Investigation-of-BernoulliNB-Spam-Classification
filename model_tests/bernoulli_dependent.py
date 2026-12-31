@@ -118,7 +118,7 @@ final_df.to_csv("results/dependent_results/dependent_results03.csv", index = Tru
 dataset_04 = pd.read_csv("data/dependent_datasets/dependent_data04.csv")
 
 # TEST 4: Ambivalence
-# With Test 3's Multi-Dag [5 Root] Tree
+# With Test 3's Multi-Dag Tree
 # The dependence model for every node relation is "neutral", so a small CPT change across nodes
 
 final_df = dependent_model_run(b_model, dataset_04, 0.2, 5, "Class", "Not Spam", "Spam")
@@ -130,7 +130,7 @@ dataset_05 = pd.read_csv("data/dependent_datasets/dependent_data05.csv")
 
 # TEST 5: Less Observations
 # 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 1000 Observations
-# With Test 3's Multi-Dag [5 Root] Tree
+# With Test 3's Multi-Dag Tree
 # Only 1000 observations instead of 10000
 
 final_df = dependent_model_run(b_model, dataset_05, 0.2, 5, "Class", "Not Spam", "Spam")
@@ -141,7 +141,7 @@ final_df.to_csv("results/dependent_results/dependent_results05.csv", index = Tru
 dataset_06 = pd.read_csv("data/dependent_datasets/dependent_data06.csv")
 
 # TEST 6: Poor Priors
-# With Test 3's Multi-Dag [5 Root] Tree
+# With Test 3's Multi-Dag Tree
 # 1 [Laplace] Smoothing, 0.95 [Not Spam] vs 0.05 [Spam] Feature Priors, 0.2 TT Split, 10000 Observations
 # A class prior disparity is generated
 
@@ -176,7 +176,7 @@ final_df2.to_csv("results/dependent_results/dependent_results072.csv", index = T
 dataset_08 = pd.read_csv("data/dependent_datasets/dependent_data08.csv")
 
 # TEST 8: Larger Neutral Dependence Proportion
-# With Test 3's Multi-Dag [5 Root] Tree
+# With Test 3's Multi-Dag Tree
 # Similar to Test 4, but instead of total neutrality, it is 80% Neutrality with 10% Positive and 10% Negative
 
 final_df = dependent_model_run(b_model, dataset_08, 0.2, 5, "Class", "Not Spam", "Spam")
@@ -187,7 +187,7 @@ final_df.to_csv("results/dependent_results/dependent_results08.csv", index = Tru
 dataset_09 = pd.read_csv("data/dependent_datasets/dependent_data09.csv")
 
 # TEST 9: Poor Priors #2
-# With Test 3's Multi-Dag [5 Root] Tree
+# With Test 3's Multi-Dag Tree
 # What if Spam is instead 0.95, and Not Spam is 0.05?
 
 final_df = dependent_model_run(b_model, dataset_09, 0.2, 5, "Class", "Not Spam", "Spam")
