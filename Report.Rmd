@@ -53,7 +53,15 @@ Can preliminary experimentation with property-controlled synthetic data provide 
 
 # Executive Summary
 
-Last Section, to be filled
+- Feature informativeness had mattered more than feature count alone. Expanded synthetic fongiruations had maintained near-perfect classification performance, even when classes were substantially imbalanced, while the initial five-feature configuration experienced a notable decline with Spam recall.
+
+- Conditional independence violations didn't necessarily prevent acceptable classification performance. BernoulliNB had retained useful predictive performance across several dependent synthetic environments, suggesting that an imperfect approximation of joint feature probability could still preserve sufficient information for classification.
+
+- Synthetic environments demonstrated potential behavioral usefulness with necessitating full empirical representativeness. Selected synthetic configurations had produced performance metrics closely resembling thsoe of the empirical Discord evaluation, despite substantial differences being present in feature representation and data generation.
+
+- Empirical correspondence was inconsistent across generations. Some comparions between synthetic and empirical results had aligned closely, while others had considerable divergence. This highlighted the influence of feature representation, p reprocessing, smothing and class-prior estimation.
+
+- Synthetic experimentation was useful as preliminary groundwork, but was not a substitute for empirical validation. Controlled environments can defensibly investigate particular model behaviors and gauge expectations for proposed problem approaches in Naive Bayes machine learning, but their conclusions remain conditional on the assumptions and properties encoded during generation.
 
 # Methodology
 
@@ -390,8 +398,70 @@ The remaining matched configurations had exhibited less correspondence. Empirica
 
 ## Interpretation of Findings
 
+The conditionally independent experiments had demonstrated that BernoulliNB could maintain strong classification performance across differing observation counts and class proportions, provided that their underlying distributions with features contained sufficient discriminative value. It was particularly evident with the comparisons between the initial five-feature configurations and the expanded configurations. Under a 1% Spam prior, the initial configuration had exhibited reduced Spam recall, whereas the expanded configurations had maintained substantially stronger, near-perfect performance. It may be suggested that classification effectiveness was influenced not just by the number of observations or features, but rather by the informativeness of their class-conditional distributions.
+
+The behavior could be understood through BernoulliNB's accumulated likelihood evidence. Its classification process evaluated both the presence and absence of binary features:
+
+[
+P(X\mid Y = c) =
+\prod_{j = 1}^{d}
+p_{jc}^{x_j}(1-p_{jc})^{1-x_j}
+]
+
+Consequently, a sufficint informative collection of features could outweigh an unfavorable class prior. For instance, a 1% Spam prior produces prior log-odds of approximately -4.595. Therefore, the accumulated feature evidence must favor Spam sufficiently to overcome that initial disadvantage. The expanded configurations had demonstrated that this was possible under specified synthetic conditions.
+
+The dependent experiments provided a complementary finding as well. Although the generated Bayesian networks, introuced conditional relationships that had explicitly violated BernoulliNB's independence assumption, the classifier had continued to achieve useful predictive performance across the evaluated configurations. This illustrates a relevant distinction for defensibly estimating the complete joint probability distribution and producing satisfactory classification decisions. BernoulliNB approximates the joint likelihood with independently estimated feature probabilities, though inaccuracies in this approximation do not necessarily prevent the reuslting decision function from distinguishing classes effectively.
+
+However, conditional dependence can still impact classification. Correlated features can still contribute redundant evidence, potentially exaggerating the likelihood of particular classes, while other dependencies can introduce relationships that the classifier can't represent well. The effects therefore depend on the underlying probability distributions rather than just the mere existence of dependence.
+
+The empirical Discord eavluation had introduced additional complexity with its highly sparse textual representation, large lexicographic vocabulary, and substantial class prior imbalance. Several synthetic and empirical configurations had comparable performance metrics, though the degree of correspondence had varied. The closest correspondence had occurred between Empirical Comparison 1 with stop-words kept, and Synthetic Test 13. Several metrics were identical when rounded to two-decimal plces. Other comparisons had demonstrated notable differences, especially with recal. These results had indicated that selected synthetic configurations may produce outcomes resembling those observed empirically, but did not cosistently reproduce empirical performance.
+
+## Representativeness and Behavioral Sufficiency
+
+One of the more significant methodological insights from this investigation concerns the distriction regarding synthetic representativeness and behavioral usefulness.
+
+A synthetic environment may not need to reproduce every characteristic of an empirical environment and its complexities to provide useful insights about an analytical objective. For instance, investigating the effects of class imbalance had no rqeuirement for reproducing vocabulary, grammar, or linguistic patterns within an actual Discord community or its age brackets. A controlled binary feature environment could provide sufficient conditions for examining how class priors may intreact with feature informativeness.
+
+Similarly, a Bayesian network introduces conditional dependenceies with requiring the topology to be acquired from empirical observations. Though such networks may not be very representative of the real-world relations between words and messages, they can provide controlled environments for examining classifier behavior when its independence assumption is unsatisfied.
+
+It is a particularly important distinction to the observed synthetic and empirical correspondence. The networks that were generated had not been intended to reproduce Discord communication faithfully. The structures and CPTs had been constructed with predefined assumptions and inferences about the nature of the data and its relations, given that it was an explicit constraint when making decisions for the methodology that the empirical data of the classifier problem would not be examined prior to preliminary analysis. Nevertheless, certain configurations had produced classification metrics that were comparable to what was obtained from the empirical dataset.
+
+Such correspondence suggested that selected synthetic properties could be sufficient for investigating particular aspects of classifier behavior, even when the environment is not structurally or distributionally representative of its empirical counterpart.
+
+Though, similar aggregate matrics are not necessarily sufficient for establishing equivalent underlying distributions or the mechanisms behind classiication. Two datasets could produce comparable accuracy, recall and other metrics, while still differing substantially in their feature relationships and individual classification outcomes. The results should henceforthb e inteprreted as correspondence between selected performance chaacteristics, rather than evidence that such synthetic networks had successfully simulated the empirical dataset.
+
+An interesting parllel with BernoulliNB could actually be presented. The classifier utilizses a simplified, compressed representation of potentially dependent feature relationships, yet may retain useful predictive performance when its approximate likelihood estimates preserve sufficient discriminative information. Likewise, the synthetic experiemntation may remain useful when properties are prseerved in relevance to a narrowly defined research objective, even without reproducing the empirical environment in totality.
+
+The implication is not that representative is unimportant or negligible, but rather, that its required degree is dependent on its intended application. Preliminary behavioral investigation could require less comprehensive reproduction than a synthetic dataset intended to replac empirical observations or support operational deployment.
+
 ## Methodological Implications
+
+There were several assumptions within this methodology that constrain the interpretation of the results. To start, the independent generator utilized manually specified feature probabilities, while the dependent generator had introduced predefined network structures and class-specific conditional probability tables. Such choices had provided control over experimental conditions nad properties, but they are not sufficient to establish that the dsitributions generated were reflective of actual communicative behavior.
+
+In particular, the dependent networks had shared a topology between both classes, meaning that differences within their relationships were expressed with CPTs instead of entirely different graph structures. Positive, negative and neutral dependencies encoded via mode proportions were also constructed experimentally instead of being derived from observed feature relationships, adn consequently, such results are conditional on particular structure and probability distributions.
+
+The final synthetic and empirical comparisons had also differed within their feature representations. The synthetic environments used manually specified binary variables, as opposed to the empirical dataset which used binar textual features that were extracted through CountVectorizer. The representation of the empirical data contained thousands of vocabulary features, and many of which had occurred infrequently. There exhibited substantial sparsity as well. Such characteristics were not repdocued by the synthetic generators, nor was there a mode or implemented consideration for how such complexities could be captured adequately.
+
+To add, the empirical dataset had been labelled Clean and Spam, as opposed to the synthetic experiments using Not-Spam and Spam. Despite these categories being treated as operationally corresponding for their bianry comparisons, they were not semantically identical, nor were they exclusively semantic. Spam generally describes unsolicited communities, whereas scams involve deceptive attempts to obtain various material sources, such as money, credentials, and other benefits. A message coudl belong to etiher category without necessarily belonging to the other, and there are debatable cases of such classes being interchangeable for particular features.
+
+The empirical evaluation had also been restricted to textual content. Images, attachments, embeds, sender characteristics, account information and communicative history had no incorporation into the feature representation, which may differ greatly from existing frameworks around Spam filtering. Consequently, the classifier had evaluated a particular textual representation of the dataset instead of the full available information within the original communicative environment. Such restrictions, alongside the collection for the dataset and its preprocessing procedures, limit how general the findings could be, beyond the evaluated corpus.
+
+To finalize, the experiments depended on selected random seeds and train-test partitions. Though the independent synthetic experiments had utilized multiple seeds to examine sampling variation, final cross-environment comparisons had individual experimental realizations. The use of predetermined class counts had also controlled class proportions, instead of permitting natural fluctuation with independent class sampling. Future comparisons with repeated partitions and alternative network configurations could provide more qualified assessment of such stabilities in observed correspondence.
 
 ## Limitations and Future Work
 
+For future investigations, the empirical evaluation could be extended towards other environments and domains where communication is highly accessible, particularly Email datasets. The structures that messages have, their vocabulary, and the potential indicators of malicious communicative content may differ from Discord. Domains where Spam and Scam classification questions apply often depend on the particular population being targetted by said messages. For instance, the age bracket differences between Discord and Email may differ greatly, as there may be a younger, more casual population within Discord, as opposed to a more mature, older age bracket within Email communication. Business and communities differ with what Spam and Scam tactics may be effective or reproducible, especially with consideration of pre-existing Spam/Scam detectors that both platforms may already have. As such, even the classifier problem itself can be refactored depending on what domain of interest is of question. Separating conventional Spam phishing, impersonation, and other potential forms of communicative fraud can also provide more precise conclusions and understandings of how classification behavior can change across positive-class categories.
+
+Other classifier models, including MultinomialNB, ComplementNB, Logistic Regression and Support Vector Machines can also provide additional comparative baselines, as BernoulliNB isn't the only appropriate classifier approach for related human-digital problems. Other synthetic-generative methodologies, such as empirically informed Bayesian networks, copula-based generation, and language-model-based generation can also be examined, though their interpretations and justifications may differ substantially under context for Spam classification. These approaches offer various forms of statistical and structural representation, and their utility worth depends on the properties that are being investigated.
+
+From a broader lens, future experiments may incorporate repeated empirical and synthetic partitions, alternative network topologies, as well as additional measures of distributional correspondence. Further scrutiny for seeds and stochastic processes can further qualify and reinforce particular arguments as well, given that inductive bias is a common point of contention for synthetic generative environments. This could help distinguish if observed performance similarities are stable properties of particular configurations, or if adversely, they are consequences of selected experimental realizations.
+
 # Conclusions
+
+This investigation examined the predictive behavior of Bernoulli Naive Bayes under controlled synthetic conditions and evaluated selected configurations in comparison to an empirical Discord phishing and scam dataset. The independent experiments had demonstrated that the informativeness of features, as well as accumulated likelihood evidence could substantially influence classification performance, including under circumstances of significant class imbalance. The dependent experiments had further demonstrated how violations of conditional independence had not necessarily prevented the classifier from achieving predictive results considered useful.
+
+The empirical comparisons had exhbited varying degrees of correspondence with synthetic results. Although certain configurations had produced performance metrics that were closely aligned, others had demonstrated more substantial differences that weren't in major agreement. Such outcomes do not establish that synthetic environments accurately represented Discord communication, or that their results could be generalized to other classification domains.
+
+Nevertheless, the investigation highlighted an important methodological distinction: synthetic environments may provide useful preliminary insights into specific model behaviors without necessitating a faithful reproduction of the empirical environment. Their usefulness depended on whether the properties preserved were relevant to the analytical objective, rather than exclusively upon overall representativeness.
+
+The findings support the utility of controlled synthetic experimentation as a preliminary approach for investigating classifier behavior, while also emphasizing the continued importance of empirical validation. Further evaluation across different datasets, domains of communication and synthetic-generative methodologies would be necessary to establish how broad the applicability of synthetic approaches can be.

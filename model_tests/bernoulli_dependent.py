@@ -8,7 +8,7 @@ from sklearn.naive_bayes import BernoulliNB
 
 # [===================================================================================================]
 
-# Model Generation: 0.1 Smoothing and 1 [Laplace] Smoothing
+# Model Generation: Differing Smoothing and Fit-Prior
 
 a_model = BernoulliNB(
     alpha = 0.1,
@@ -111,7 +111,7 @@ final_df.to_csv("results/dependent_results/dependent_results02.csv", index = Tru
 dataset_03 = pd.read_csv("data/dependent_datasets/dependent_data03.csv")
 
 final_df = dependent_model_run(b_model, dataset_03, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results03.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results030.csv", index = True)
 
 # [===================================================================================================]
 
@@ -122,7 +122,7 @@ dataset_04 = pd.read_csv("data/dependent_datasets/dependent_data04.csv")
 # The dependence model for every node relation is "neutral", so a small CPT change across nodes
 
 final_df = dependent_model_run(b_model, dataset_04, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results04.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results040.csv", index = True)
 
 # [===================================================================================================]
 
@@ -134,7 +134,7 @@ dataset_05 = pd.read_csv("data/dependent_datasets/dependent_data05.csv")
 # Only 1000 observations instead of 10000
 
 final_df = dependent_model_run(b_model, dataset_05, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results05.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results050.csv", index = True)
 
 # [===================================================================================================]
 
@@ -146,7 +146,7 @@ dataset_06 = pd.read_csv("data/dependent_datasets/dependent_data06.csv")
 # A class prior disparity is generated
 
 final_df = dependent_model_run(b_model, dataset_06, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results06.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results060.csv", index = True)
 
 # [===================================================================================================]
 
@@ -180,7 +180,7 @@ dataset_08 = pd.read_csv("data/dependent_datasets/dependent_data08.csv")
 # Similar to Test 4, but instead of total neutrality, it is 80% Neutrality with 10% Positive and 10% Negative
 
 final_df = dependent_model_run(b_model, dataset_08, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results08.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results080.csv", index = True)
 
 # [===================================================================================================]
 
@@ -191,7 +191,7 @@ dataset_09 = pd.read_csv("data/dependent_datasets/dependent_data09.csv")
 # What if Spam is instead 0.95, and Not Spam is 0.05?
 
 final_df = dependent_model_run(b_model, dataset_09, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results09.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results090.csv", index = True)
 
 # [===================================================================================================]
 
