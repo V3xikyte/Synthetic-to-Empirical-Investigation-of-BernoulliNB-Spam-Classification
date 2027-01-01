@@ -75,7 +75,7 @@ Within this study, a controlled synthetic experimental design is adopted to inve
 
 The experiments examine how disparities within class priors, observation counts, smoothing, train-test splits and random seeds influence classification performance. Spam classification has important implications for both Type I and Type II Errors, so multiple evaluation metrics are considered together rather than restricting analysis to a select few. This approach is maintained across environments, even as false negatives become more prevalent when Spam is assigned smaller class priors in class imbalance experiments. By varying selected properties while holding other experimental parameters constant, the study aims to identify behavioral patterns and potential interactions between data characteristics and model assumptions.
 
-Python was selected as the programming language for all experiments and generators, with Pandas and NumPy used for manipulating data and synthetic generation. NetworkX was used for graph operated, with pgmpy used for Bayesian network construction and inference.
+Python was selected as the programming language for all experiments and generators, with Pandas and NumPy used for manipulating data and synthetic generation. NetworkX was used for graph operations, with pgmpy used for Bayesian network construction and inference.
 
 Spam was designated as the 'positive' class, with Not-Spam being designated as the 'negative' class. A True Positive (TP) represents a Spam observation correctly classified by the model, with true negatives (TN) representing Not-Spam observations that were correctly classified.
 
