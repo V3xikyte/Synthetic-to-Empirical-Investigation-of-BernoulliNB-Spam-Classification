@@ -177,7 +177,7 @@ Both configurations had achieved effectively perfect testing performance. It was
 | **fnr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | **num_obs** | 8000.0 | 8000.0 | 2000.0 | 2000.0 | 6000.0 | 6000.0 | 0.0 | 0.0 |
 
-Test 9 then examined whether the performance exhibited previous would persist under fewer observations. With the covert feature configuration and 1.0 smoothing, datasets containing both 1,000 and 10,000 observations respectively produced effectively perfect testing results. The larger dataset held a negligible average false-positive count, with the smaller dataset having produced none. This indicated that the high performance observed in the expanded configuration had no depended on having 10,000 observations, and that other aspects of the data may have held more explanatory value over the given outcomes.
+Test 9 then examined whether the performance exhibited previous would persist under fewer observations. With the covert feature configuration and 1.0 smoothing, datasets containing both 1,000 and 10,000 observations respectively produced effectively perfect testing results. The larger dataset held a negligible average false-positive count, with the smaller dataset having produced none. This indicated that the high performance observed in the expanded configuration had not depended on having 10,000 observations, and that other aspects of the data may have held more explanatory value over the given outcomes.
 
 Test 10 introduced the same class imbalance examined in Test 4, reducing the Spam prior to 1%, or 0.01. Despite the adjustment, the expanded covert configuration had continued to produce perfect training and testing results, with no observed false positives or false negatives across the evaluated repetitions.
 
@@ -260,7 +260,7 @@ Across the selected experiments, Bernoulli Naive Bayes retained reasonably stron
 
 Test 6 examined a more imbalanced distribution, with Spam representing only 5% of 10,000 observations. Although testing accuracy reached 98%, and specificity remained approximately 99%, recall decreased to 67%. This illustrates how high overall accuracy can coexist with a meaningful proportion of missed positive observations, particularly when the positive class is at a major disparity due to under-representation. Despite a larger dataset being used, the classifier did not achieve the same recall observed in Test 5.
 
-It's also notable that testing across all metrics had improved in comparison to testing, though it may have been to random sampling variance rather than testing having an advantage over its corresponding split.
+It's also notable that testing across all metrics had improved in comparison to training, though it may have been to random sampling variance rather than testing having an advantage over its corresponding split.
 
 : Conditionally Dependent Test 6: Model Metrics With Conditional Dependence (1.0 Smoothing, 10,000 Observations) (95% Not-Spam, 5% Spam)
 
@@ -302,7 +302,7 @@ Finally, Tests 10.1 and 10.2 examined the effect of Laplace smoothing (alpha = 1
 
 The results suggested that changing the smoothing parameters between the two values had negligible influence on predictive performance within this configuration. Despite maintaining relatively high Spam recall, both models returned with low precision, indicating that a large portion of Not-Spam observations were incorrectly classified as Spam. Thus, the comparison suggested that smoothing had little effect on the observed performance, while the classification trade-off remained evident under severe class imbalance. However, this may not be reflective of smoothing differences on the real-world dataset, as there is a substantial difference in the number of distinct features. Smoothing may exhibit different behavior based on how the model behaves under a substantially larger network of data.
 
-Training and Testing 1 are Test 10.1, and Training and Testing 2 are 2 are Test 10.2. Diff directly subtracts the respectively splits between one another to compute the difference in training and testing metrics.
+Training and Testing 1 are Test 10.1, and Training and Testing 2 are Test 10.2. Diff directly subtracts the respectively splits between one another to compute the difference in training and testing metrics.
 
 : Conditionally Dependent Tests 10: Model Metrics With Conditional Dependence (0.1 vs 1 Smoothing) (Fit Priors Off)
 
@@ -450,7 +450,7 @@ The final synthetic and empirical comparisons had also differed within their fea
 
 To add, the empirical dataset had been labelled Clean and Spam, as opposed to the synthetic experiments using Not-Spam and Spam. Despite these categories being treated as operationally corresponding for their binary comparisons, they were not semantically identical, nor were they exclusively semantic. Spam generally describes unsolicited communities, whereas scams involve deceptive attempts to obtain various material sources, such as money, credentials, and other benefits. A message could belong to either category without necessarily belonging to the other, and there are debatable cases of such classes being interchangeable for particular features.
 
-The empirical evaluation had also been restricted to textual content. Images, attachments, embeds, sender characteristics, account information and communicative history had no incorporation into the feature representation, which may differ greatly from existing frameworks around Spam filtering. Consequently, the classifier had evaluated a particular textual representation of the dataset instead of the full available information within the original communicative environment. Such restrictions, alongside the collection for the dataset and its pre-processing procedures, limit how general the findings could be beyond the evaluated corpus.
+The empirical evaluation had also been restricted to textual content. Images, attachments, embeds, sender characteristics, account information and communicative history were not incorporated into the feature representation, which may differ greatly from existing frameworks around Spam filtering. Consequently, the classifier had evaluated a particular textual representation of the dataset instead of the full available information within the original communicative environment. Such restrictions, alongside the collection for the dataset and its pre-processing procedures, limit how general the findings could be beyond the evaluated corpus.
 
 To finalize, the experiments depended on selected random seeds and train-test partitions. Though the independent synthetic experiments had utilized multiple seeds to examine sampling variation, final cross-environment comparisons had individual experimental realizations. The use of predetermined class counts had also controlled class proportions, instead of permitting natural fluctuation with independent class sampling. Future comparisons with repeated partitions and alternative network configurations could provide more qualified assessment of such stability in observed correspondence.
 
