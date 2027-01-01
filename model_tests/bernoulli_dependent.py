@@ -1,0 +1,247 @@
+
+import pandas as pd
+
+from helpers.dag_packaging import load_fixed_dag
+from helpers.model_runners import dependent_model_run
+from pathlib import Path
+from sklearn.naive_bayes import BernoulliNB
+
+# [===================================================================================================]
+
+# Model Generation: Differing Smoothing and Fit-Prior
+
+a_model = BernoulliNB(
+    alpha = 0.1,
+    force_alpha = True,
+    binarize = None,
+    fit_prior = True,
+    class_prior = None
+)
+
+b_model = BernoulliNB(
+    alpha = 1.0,
+    force_alpha = True,
+    binarize = None,
+    fit_prior = True,
+    class_prior = None
+)
+
+c_model = BernoulliNB(
+    alpha = 0.1,
+    force_alpha = True,
+    binarize = None,
+    fit_prior = False,
+    class_prior = None
+)
+
+d_model = BernoulliNB(
+    alpha = 1.0,
+    force_alpha = True,
+    binarize = None,
+    fit_prior = False,
+    class_prior = None
+)
+
+results_path = Path("results/dependent_results")
+results_path.mkdir(parents = True, exist_ok = True)
+
+# [===================================================================================================]
+
+# bernoulli_dependent.py is the main function calling domain for where model fitting and evaluation dataframes are generated.
+# Data and relations generated within dependent_workshop.py are brought here via paths and fit into BernoulliNB models.
+# The performance metrics and scores are organized into dataframes, and are stored in results/dependent_results
+# The numbers pertaining to the data and results are the same as the number of the test itself.
+
+# The entire section here is dedicated to conditional dependence behavioral tests.
+# bernoulli_independent.py is where the conditional independence behavioral tests are conducted.
+# They are separate within the repository.
+
+# [===================================================================================================]
+
+# MANUAL DEPENDENCY DAG
+# The manually constructed DAG and its CPTs were used to generate Dataset 01.
+
+dag_01 = load_fixed_dag("data/dependent_graphs/dag_010.graphml")  # Topology DAG
+dataset_01 = pd.read_csv("data/dependent_datasets/dependent_data010.csv")  # Observational Data
+
+# Terminology: A DAG is a directed acyclic graph.
+# It is used as a Bayesian network for simulating conditional dependence, given a class.
+# The same DAG topology is used for both Spam and Not Spam.
+# What differs is their probability tables for each feature/node.
+
+# All of these need metric and score discussions from the score_computer() functions
+# That way we understand topology and dependence considerations before the model is ran
+# Such details are elaborated on within dependence_eda.py
+
+# [===================================================================================================]
+
+# TEST 1.1: Laplace smoothing, 0.2 TT Split
+# How does BernoulliNB perform with a small scaled dependency DAG representing feature relations?
+
+final_df = dependent_model_run(b_model, dataset_01, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results011.csv", index = True)
+
+# [===================================================================================================]
+
+# TEST 1.2: Same settings as Test 1, but the TT split is 50% for both Spam and Not-Spam
+final_df = dependent_model_run(b_model, dataset_01, 0.5, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results012.csv", index = True)
+
+# [===================================================================================================]
+
+# TEST 1.3: Same settings as Test 1, but smoothing is lowered to 0.1.
+final_df = dependent_model_run(a_model, dataset_01, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results013.csv", index = True)
+
+# [===================================================================================================]
+
+# TEST 2: 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
+# Single Root Tree
+
+dataset_02 = pd.read_csv("data/dependent_datasets/dependent_data020.csv")
+
+final_df = dependent_model_run(b_model, dataset_02, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results020.csv", index = True)
+
+# [===================================================================================================]
+
+# TEST 3: 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
+# Multi Root Tree
+
+dataset_03 = pd.read_csv("data/dependent_datasets/dependent_data030.csv")
+
+final_df = dependent_model_run(b_model, dataset_03, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results030.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_04 = pd.read_csv("data/dependent_datasets/dependent_data040.csv")
+
+# TEST 4: Ambivalence
+# With Test 3's Multi-Dag Tree
+# The dependence model for every node relation is "neutral", so a small CPT change across nodes
+
+final_df = dependent_model_run(b_model, dataset_04, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results040.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_05 = pd.read_csv("data/dependent_datasets/dependent_data050.csv")
+
+# TEST 5: Less Observations
+# 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 1000 Observations
+# With Test 3's Multi-Dag Tree
+# Only 1000 observations instead of 10000
+
+final_df = dependent_model_run(b_model, dataset_05, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results050.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_06 = pd.read_csv("data/dependent_datasets/dependent_data060.csv")
+
+# TEST 6: Poor Priors
+# With Test 3's Multi-Dag Tree
+# 1 [Laplace] Smoothing, 0.95 [Not Spam] vs 0.05 [Spam] Feature Priors, 0.2 TT Split, 10000 Observations
+# A class prior disparity is generated
+
+final_df = dependent_model_run(b_model, dataset_06, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results060.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_071 = pd.read_csv("data/dependent_datasets/dependent_data071.csv")
+dataset_072 = pd.read_csv("data/dependent_datasets/dependent_data072.csv")
+
+# TEST 7.1: Smoothing Differences [Lower Observations]
+
+# 0.1 vs 1 [Laplace] Smoothing, standard settings and split
+# 1000 observations to observe higher sensitivity
+
+final_df1 = dependent_model_run(a_model, dataset_071, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df1.to_csv("results/dependent_results/dependent_results071.csv", index = True)
+final_df2 = dependent_model_run(b_model, dataset_071, 0.2, 7, "Class", "Not Spam", "Spam")
+final_df2.to_csv("results/dependent_results/dependent_results072.csv", index = True)
+
+# Test 7.2: Smoothing Differences [Lower Observations + Imbalanced Class Priors]
+# 0.95 Not-Spam vs 0.05 Spam
+
+final_df1 = dependent_model_run(a_model, dataset_072, 0.2, 6, "Class", "Not Spam", "Spam")
+final_df1.to_csv("results/dependent_results/dependent_results071.csv", index = True)
+final_df2 = dependent_model_run(b_model, dataset_072, 0.2, 8, "Class", "Not Spam", "Spam")
+final_df2.to_csv("results/dependent_results/dependent_results072.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_08 = pd.read_csv("data/dependent_datasets/dependent_data080.csv")
+
+# TEST 8: Larger Neutral Dependence Proportion
+# With Test 3's Multi-Dag Tree
+# Similar to Test 4, but instead of total neutrality, it is 80% Neutrality with 10% Positive and 10% Negative
+
+final_df = dependent_model_run(b_model, dataset_08, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results080.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_09 = pd.read_csv("data/dependent_datasets/dependent_data090.csv")
+
+# TEST 9: Poor Priors #2
+# With Test 3's Multi-Dag Tree
+# What if Spam is instead 0.95, and Not Spam is 0.05?
+
+final_df = dependent_model_run(b_model, dataset_09, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/dependent_results/dependent_results090.csv", index = True)
+
+# [===================================================================================================]
+
+dataset_10 = pd.read_csv("data/dependent_datasets/dependent_data100.csv")
+
+# TEST 10: Fit Priors Off
+# 0.1 vs 1 Smoothing
+# Standard settings
+
+final_df1 = dependent_model_run(c_model, dataset_10, 0.2, 9, "Class", "Not Spam", "Spam")
+final_df1.to_csv("results/dependent_results/dependent_results101.csv", index = True)
+final_df2 = dependent_model_run(d_model, dataset_10, 0.2, 9, "Class", "Not Spam", "Spam")
+final_df2.to_csv("results/dependent_results/dependent_results102.csv", index = True)
+
+# [===================================================================================================]
+
+# DISCORD DATASET QUERY INFORMATION TESTS
+# 0.89 Not-Spam vs 0.11 Spam Class Priors
+# 201 Spam Observations, 1629 Not-Spam Observations
+
+# [===================================================================================================]
+
+dataset_11 = pd.read_csv("data/dependent_datasets/dependent_data110.csv")
+
+# TEST 11: 0.1 Smoothing and Fit Priors True
+
+final_df = dependent_model_run(a_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results111.csv", index = True)
+
+# TEST 12: 1 Smoothing and Fit Priors True
+
+final_df = dependent_model_run(b_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results112.csv", index = True)
+
+# TEST 13: 0.1 Smoothing and Fit Priors False
+
+final_df = dependent_model_run(c_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results113.csv", index = True)
+
+# TEST 14: 1 Smoothing and Fit Priors False
+
+final_df = dependent_model_run(d_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results114.csv", index = True)
+
+# TEST 15: 0.1 Smoothing, 0.5 TT Split, Fit Priors False
+
+final_df = dependent_model_run(c_model, dataset_11, 0.5, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results115.csv", index = True)
+
+# TEST 16: 1 Smoothing, 0.5 TT Split, Fit Priors False
+
+final_df = dependent_model_run(d_model, dataset_11, 0.5, 5, "Class", "Not Spam", "Spam")
+final_df.to_csv("results/real_synthetic_analysis/dependent_results116.csv", index = True)

@@ -1,0 +1,479 @@
+---
+title: 'From Synthetic to Empirical: A Methodological Investigation of Bernoulli Naive Bayes in Spam Classification'
+author: "Ethan Ballada"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+
+output:
+  pdf_document:
+    toc: false
+    number_sections: true
+  html_document:
+    toc: true
+    toc_depth: 3
+    df_print: paged
+  word_document:
+    toc: true
+    toc_depth: 3
+
+header-includes:
+  - \usepackage{caption}
+  - \usepackage{float}
+  - \captionsetup{font=small}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 6,
+  fig.height = 4,
+  fig.pos = "H"
+)
+```
+
+# Abstract
+
+This study investigates whether synthetic environments with controllable data properties can provide behavioral insights pertaining to the empirical performance of Bernoulli Naive Bayes in spam classification. Bernoulli Naive Bayes assumes conditional independence between features given a class, so to examine the implications of this assumption, synthetic datasets were generated with both conditionally independent and conditionally dependent environments. For conditional dependence, Bayesian network topologies were constructed as dependent environments, with feature relationships represented as conditional probability tables. Ancestral sampling was used for producing observations for both classes, and variable elimination obtained feature priors from the networks for model fitting. Results were averaged across multiple random seeds for examining performance variation as data properties differed. Configurations for class priors, observation counts, feature discrimination, smoothing and training/testing defined the experiments for examining model performance and its variability in an empirical environment.
+
+Preliminary exploration was performed on an empirical Discord phishing/scam dataset, with synthetic configurations being parameterized based on dataset characteristics that didn't require observation-level data examination. Synthetic classification results with empirical preliminary parameters were then subsequently compared with the empirical performance of BernoulliNB across various metrics, including accuracy, precision, recall, specificity and F1-score. Among the selected configurations, there exhibited corresponding performance characteristics between the synthetic and empirical evaluations, which suggested that synthetic environments with controllable properties may provide applicable preliminary insights into BernoulliNB model behavior. However, the defensibility of how these correspondences generalize to other datasets, domains or feature-generation processes is uncertain, for these claims require further exploration and experimentation.
+
+# Introduction
+
+## Background and Motivation
+
+Machine learning applications frequently orient objectives around solving human problems, often requiring real-world data for development and evaluation. However, real-world data have ethical and practical constraints, including privacy, informed consent, necessity for data and algorithmic biases. Consequently, it may be reasonable to propose that preliminary experimentation with controlled synthetic environments could be an avenue for exploring model behavior before committing substantial empirical resources, which could support or challenge the defensibility of proposed model approaches.
+
+Classification problems involving private communications would find such considerations relevant. For instance, spam classification involves interactions online that hold personal correspondence and other information considered sensitive. Although public available datasets online exist, representative communication data can still involve considerations for privacy and collection constraints. Synthetic data offers an alternative route for exploring and investigating certain data properties and their effects on model performance without needing direct access to such information. Parameters and dimensionality can be understood through query-obtained information, and such parameters when replicated in a synthetic environment may provide insights that mirror the real-world performance of the empirical model.
+
+Bayesian networks is a particular approach that represents relationships between features, with directed acyclic graphs describing dependencies between variables and conditional probability tables specifying associated distributions. In regards to Bernoulli Naive Bayes (BernoulliNB), this is relevant, as conditional independence is assumed between features given a class. By constructing synthetic environments that satisfy and violate the model's assumption, researchers can examine how changes in feature relationships and other data properties impact classification behavior.
+
+However, the usefulness of such experimentation depends on the defensibility of its assumptions, as well as the methodology constructed for implementing generative data and its structures. Synthetic results may be viable for performing preliminary research and contextualizing decisions, but correspondence and interpretations with empirical behavior have to be explicitly evaluated rather than presumed.
+
+## Research Question
+
+Can preliminary experimentation with property-controlled synthetic data provide behavioral insights and anticipate empirical performance characteristics of Bernoulli Naive Bayes in Spam classification?
+
+# Executive Summary
+
+- Feature informativeness had mattered more than feature count alone. Expanded synthetic configurations had maintained near-perfect classification performance, even when classes were substantially imbalanced, while the initial five-feature configuration experienced a notable decline with Spam recall.
+
+- Conditional independence violations didn't necessarily prevent acceptable classification performance. BernoulliNB had retained useful predictive performance across several dependent synthetic environments, suggesting that an imperfect approximation of joint feature probability could still preserve sufficient information for classification.
+
+- Synthetic environments demonstrated potential behavioral usefulness with necessitating full empirical representativeness. Selected synthetic configurations had produced performance metrics closely resembling those of the empirical Discord evaluation, despite substantial differences being present in feature representation and data generation.
+
+- Empirical correspondence was inconsistent across generations. Some comparisons between synthetic and empirical results had aligned closely, while others had considerable divergence. This highlighted the influence of feature representation, pre-processing, smoothing and class-prior estimation.
+
+- Synthetic experimentation was useful as preliminary groundwork, but was not a substitute for empirical validation. Controlled environments can defensibly investigate particular model behaviors and gauge expectations for proposed problem approaches in Naive Bayes machine learning, but their conclusions remain conditional on the assumptions and properties encoded during generation.
+
+# Methodology
+
+## Research Design
+
+Within this study, a controlled synthetic experimental design is adopted to investigate behavioral aspects of Bernoulli Naive Bayes (BernoulliNB) under varying data properties. Initial experiments were developed without depending on prior empirical performance results from Spam classification datasets or established knowledge of underlying feature relationships within those datasets. Consequently, the synthetic environments represent controlled hypotheses regarding possible data characteristics rather than direct reproductions of real-world Spam distributions and relationships.
+
+The experiments examine how disparities within class priors, observation counts, smoothing, train-test splits and random seeds influence classification performance. Spam classification has important implications for both Type I and Type II Errors, so multiple evaluation metrics are considered together rather than restricting analysis to a select few. This approach is maintained across environments, even as false negatives become more prevalent when Spam is assigned smaller class priors in class imbalance experiments. By varying selected properties while holding other experimental parameters constant, the study aims to identify behavioral patterns and potential interactions between data characteristics and model assumptions.
+
+Python was selected as the programming language for all experiments and generators, with Pandas and NumPy used for manipulating data and synthetic generation. NetworkX was used for graph operated, with pgmpy used for Bayesian network construction and inference.
+
+Spam was designated as the 'positive' class, with Not-Spam being designated as the 'negative' class. A True Positive (TP) represents a Spam observation correctly classified by the model, with true negatives (TN) representing Not-Spam observations that were correctly classified.
+
+## Conditionally Independent Synthetic Environment
+
+The first synthetic environment generates binary observations under the conditional independence assumption of Bernoulli Naive Bayes (BernoulliNB). Datasets consist of feature columns, with each observation recording whether a feature is present (1) or absent (0). A separate class column identifies each observation's class as either Spam or Not-Spam.
+
+Class priors and class-conditional feature probabilities are specified before generation takes place. First, observations are allocated to their respective classes based on their specified class proportions. Individual feature values are subsequently sampled from their respective Bernoulli distributions, producing datasets with predefined class proportions and feature characteristics. Both classes are guided by the same generation procedure, with differences in resulting feature distributions determined by their respective class-conditional probabilities.
+
+Conditional independence is enforced during generation by sampling each feature independently of the others, given the observation's class. Consequently, the presence or absence of a single feature will not influence the probability of another feature being present. This produces a synthetic environment where the conditional independence assumption underlying BernoulliNB is satisfied by construction. To examine variation that manifests from sampling, multiple datasets are generated with different random seeds while experimental parameters are retained. Each dataset is separately evaluated, with classification performance subsequently summarized across the resulting samples.
+
+For each experimental configuration, 25 datasets were generated with distinct random seeds, while retaining identical generation parameters. Each dataset underwent an 80:20 stratified training-test split, after which BernoulliNB is independently fitted and evaluated on both subsets. Th resulting confusion matrices were collected separately for training and testing. Their individual cells were then averaged across the 25 repetitions, which reproduced an aggregate confusion matrix from which the classification metrics are calculated.Under this procedure, differences between repeated samples come from random variation within feature generation, rather than changes to the underlying probability distributions.
+
+Experiments are organized into configurations that deliberately vary selected data properties or model settings. Class priors, observation counts and smoothing parameters were common tests. Within each configuration, other experimental parameters are held constant when appropriate, allowing comparisons to examine how individual changes influence classification behavior under the model's conditional independence assumption.
+
+### Initial Feature Configuration
+
+The initial configuration consisted of five binary features: Winner, Money, Free, Meeting and Drink. The class-conditional probabilities for these features were manually written to provide varying degrees of discriminative distinction between Spam and Not-Spam observations.
+
+[feature_probability_table]
+
+Test 2 within the experimentation had compared datasets containing 1,000 and 10,000 observations while retaining the same feature probabilities, class proportions and smoothing parameter (alpha = 1.0). Both of the configurations had produced consistently high testing performance, with accuracy, precision, recall, specificity and F1-score exceeding 98%. Increasing the observation count had yielded no meaningful improvement, suggesting that the smaller dataset had already provided sufficient information for classification under these conditions.
+
+: Conditionally Independent Test 2: Model Metrics Across Sample Sizes (1,000 vs. 10,000 Observations)
+
+| Metric | training1 | training2 | testing1 | testing2 | tt1_diff | tt2_diff | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 475.52 | 4748.56 | 118.84 | 1187.2 | 356.68 | 3561.36 | -4273.04 | -1068.36 |
+| **fp** | 4.48 | 51.44 | 1.16 | 12.8 | 3.32 | 38.64 | -46.96 | -11.64 |
+| **fn** | 5.56 | 55.52 | 1.04 | 14.28 | 4.52 | 41.24 | -49.96 | -13.24 | 
+| **tp** | 314.44 | 3144.48 | 78.96 | 785.72 | 235.48 | 2358.76 | -2830.04 | -706.76 |
+| **accuracy** | 0.9874 | 0.9866 | 0.989 | 0.9865 | -0.0016 | 0.0002 | 0.0008 | 0.0025 |
+| **precision** | 0.986 | 0.9839 | 0.9855 | 0.984 | 0.0004 | -0.0001 | 0.002 | 0.0016 |
+| **recall** | 0.9826 | 0.9826 | 0.987 | 0.9822 | -0.0044 | 0.0005 | -0.0 | 0.0048 |
+| **specificity** | 0.9907 | 0.9893 | 0.9903 | 0.9893 | 0.0003 | -0.0 | 0.0014 | 0.001 |
+| **f1** | 0.9843 | 0.9833 | 0.9863 | 0.9831 | -0.002 | 0.0002 | 0.001 | 0.0032 |
+| **fpr** | 0.0093 | 0.0107 | 0.0097 | 0.0107 | -0.0003 | 0.0 | -0.0014 | -0.001 |
+| **fnr** | 0.0174 | 0.0174 | 0.013 | 0.0178 | 0.0044 | -0.0005 | 0.0 | -0.0048 |
+| **num_obs** | 800.0 | 8000.0 | 200.0 | 2000.0 | 600.0 | 6000.0 | -7200.0 | -1800.0 |
+
+Test 4 had retained the same feature probabilities and smoothing parameter, but instead introduced a substantial class imbalance, with the Spam prior being reduced to 1%, or 0.01. Although accuracy had remained approximately 99.6%, Spam recall had declined to 74% and 75% for the respective dataset sizes. It was demonstrated that high accuracy alone could obscure a considerable proportion of missed Spam observations. Increasing the dataset size had revealed in the comparison that only a marginal improvement in recall was produced, indicating that additional observations did not substantially resolve the difficulty introduced by the minority class. The small number of minority-class observations, especially in the smaller dataset of 1,000, also meant that individual classification outcomes had considerable influence upon the resulting metrics. Having 10,000 observations provided a larger evaluation sample, and therefore a more stable basis for performance estimation, but overall, it did not substantially compensate for the difficulty of identifying Spam under the specified feature distributions.
+
+: Conditionally Independent Test 4: Model Metrics With Imbalanced Class Priors (99% Not-Spam, 1% Spam)
+
+| Metric | training1 | training2 | testing1 | testing2 | tt1_diff | tt2_diff | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 791.08 | 7908.56 | 197.72 | 1977.0 | 593.36 | 5931.56 | -7117.48 | -1779.28 |
+| **fp** | 0.92 | 11.44 | 0.28 | 3.0 | 0.64 | 8.44 | -10.52 | -2.72 |
+| **fn** | 1.84 | 15.96 | 0.52 | 5.0 | 1.32 | 10.96 | -14.12 | -4.48 |
+| **tp** | 6.16 | 64.04 | 1.48 | 15.0 | 4.68 | 49.04 | -57.88 | -13.52 |
+| **accuracy** | 0.9966 | 0.9966 | 0.996 | 0.996 | 0.0006 | 0.0006 | -0.0 | 0.0 |
+| **precision** | 0.8701 | 0.8484 | 0.8409 | 0.8333 | 0.0291 | 0.0151 | 0.0216 | 0.0076 |
+| **recall** | 0.77 | 0.8005 | 0.74 | 0.75 | 0.03 | 0.0505 | -0.0305 | -0.01 |
+| **specificity** | 0.9988 | 0.9986 | 0.9986 | 0.9985 | 0.0003 | 0.0001 | 0.0003 | 0.0001 |
+| **f1** | 0.817 | 0.8238 | 0.7872 | 0.7895 | 0.0297 | 0.0343 | -0.0068 | -0.0022 |
+| **fpr** | 0.0012 | 0.0014 | 0.0014 | 0.0015 | -0.0003 | -0.0001 | -0.0003 | -0.0001 |
+| **fnr** | 0.23 | 0.1995 | 0.26 | 0.25 | -0.03 | -0.0505 | 0.0305 | 0.01 |
+| **num_obs** | 800.0 | 8000.0 | 200.0 | 2000.0 | 600.0 | 6000.0 | -7200.0 | -1800.0 |
+
+### Expanded Feature Configuration
+
+Subsequent experiments had introduced expanded feature configurations with higher varied class-conditional probabilities. Strongly discriminative features, as well as features with similar probabilities across classes were both included. The configurations were intended to examine how a broader range of feature characteristics may influence classification performance
+
+Tests 7 and 8 examined the effects of smoothing with the expanded overt and covert configurations respectively. Both experiments used 10,000 observations with the default 60:40 Not-Spam to Spam class distribution. BernoulliNB was evaluated with covert and overt proportions for both 0.1 and 1.0 smoothing.
+
+Both configurations had achieved effectively perfect testing performance. It was hypothesized that the higher ambiguity with covert configuration may hinder the discriminative value of its features in comparison to overt proportions, but both had produced either none, or a negligible average number of false positives. The difference between the two smoothing parameters was also similarly negligible. Overall, the results suggested that, under the feature distributions examined, changing the smoothing parameter had little practical influence on classification performance. Considering that both classes featured 34 and 42 features respectively however, it was possible that the feature complexity was under-scoped in comparison to an environment where smoothing may have a potentially stronger effect on model performance. It was also possible that smoothing may not yield a particularly strong influence on conditionally independent datasets, as smoothing is commonly exhibited on conditionally dependent real-world data, and such caveats may be commonly overlooked.
+
+: Conditionally Independent Test 7: Model Metrics With Overt Proportions (0.1 vs 1 Smoothing) (10,000 Observations Each)
+
+| Metric | training1 | training2 | testing1 | testing2 | tt1_diff | tt2_diff | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 4800.0 | 4800.0 | 1200.0 | 1200.0 | 3600.0 | 3600.0 | 0.0 | 0.0 |
+| **fp** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fn** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **tp** | 3200.0 | 3200.0 | 800.0 | 800.0 | 2400.0 | 2400.0 | 0.0 | 0.0 |
+| **accuracy** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **precision** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **recall** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **specificity** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **f1** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fpr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fnr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **num_obs** | 8000.0 | 8000.0 | 2000.0 | 2000.0 | 6000.0 | 6000.0 | 0.0 | 0.0 |
+
+: Conditionally Independent Test 8: Model Metrics With Covert Proportions (0.1 vs 1 Smoothing) (10,000 Observations Each)
+
+| Metric | training1 | training2 | testing1 | testing2 | tt1_diff | tt2_diff | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 4799.96 | 4799.96 | 1199.96 | 1199.96 | 3600.0 | 3600.0 | 0.0 | 0.0 |
+| **fp** | 0.04 | 0.04 | 0.04 | 0.04 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fn** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **tp** | 3200.0 | 3200.0 | 800.0 | 800.0 | 2400.0 | 2400.0 | 0.0 | 0.0 |
+| **accuracy** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **precision** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **recall** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **specificity** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **f1** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fpr** | 0.0 | 0.0 | 0.0 | 0.0 | -0.0 | -0.0 | 0.0 | 0.0 |
+| **fnr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **num_obs** | 8000.0 | 8000.0 | 2000.0 | 2000.0 | 6000.0 | 6000.0 | 0.0 | 0.0 |
+
+Test 9 then examined whether the performance exhibited previous would persist under fewer observations. With the covert feature configuration and 1.0 smoothing, datasets containing both 1,000 and 10,000 observations respectively produced effectively perfect testing results. The larger dataset held a negligible average false-positive count, with the smaller dataset having produced none. This indicated that the high performance observed in the expanded configuration had no depended on having 10,000 observations, and that other aspects of the data may have held more explanatory value over the given outcomes.
+
+Test 10 introduced the same class imbalance examined in Test 4, reducing the Spam prior to 1%, or 0.01. Despite the adjustment, the expanded covert configuration had continued to produce perfect training and testing results, with no observed false positives or false negatives across the evaluated repetitions.
+
+: Conditionally Independent Test 9: Model Metrics With Covert Proportions (1,000 vs 10,000 Observations)
+
+| Metric | training1 | training2 | testing1 | testing2 | tt1_diff | tt2_diff | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 480.0 | 4799.96 | 120.0 | 1199.96 | 360.0 | 3600.0 | -4319.96 | -1079.96 |
+| **fp** | 0.0 | 0.04 | 0.0 | 0.04 | 0.0 | 0.0 | -0.04 | -0.04 |
+| **fn** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **tp** | 320.0 | 3200.0 | 80.0 | 800.0 | 240.0 | 2400.0 | -2880.0 | -720.0 |
+| **accuracy** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **precision** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **recall** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **specificity** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **f1** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fpr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | -0.0 | -0.0 | -0.0 |
+| **fnr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **num_obs** | 800.0 | 8000.0 | 200.0 | 2000.0 | 600.0 | 6000.0 | -7200.0 | -1800.0 |
+
+: Conditionally Independent Test 10: Model Metrics With Covert Proportions and Imbalanced Class Priors (99% Not-Spam, 1% Spam)
+
+| Metric | training1 | training2 | testing1 | testing2 | tt1_diff | tt2_diff | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 7920.0 | 7920.0 | 1980.0 | 1980.0 | 5940.0 | 5940.0 | 0.0 | 0.0 |
+| **fp** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fn** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **tp** | 80.0 | 80.0 | 20.0 | 20.0 | 60.0 | 60.0 | 0.0 | 0.0 |
+| **accuracy** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **precision** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **recall** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **specificity** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **f1** | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fpr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **fnr** | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| **num_obs** | 8000.0 | 8000.0 | 2000.0 | 2000.0 | 6000.0 | 6000.0 | 0.0 | 0.0 |
+
+A notable detail about these experimental results was the extent to which BernoulliNB's performance varied with the discriminative characteristics of the feature distributions. The initial five-feature configuration had demonstrated sensitivity to class imbalance, particularly through its reduced Spam recall. However, the expanded configurations maintained near-perfect or perfect performance despite changes in sample size, smoothing, and even a substantial reduction in the Spam class prior.
+
+This outcome was unexpected. The experiments and initial hypotheses were designed to investigate BernoulliNB under controlled conditions of conditional independence, without depending on prior empirical spam classification results to establish the expected behavior of these feature configurations. Yet, the expanded configurations appeared to provide sufficiently strong classification evidence that the difficulties observed in the initial experiments became substantially less consequential.
+
+A possible explanation for such behavior was the accumulation of discriminative evidence across multiple features. BernoulliNB evaluates the likelihood of an observation under each class using the combined contributions of both feature presence and absence. When such features provide strong evidence favoring one class, and the features are frequent, their combined contribution can outweigh an unfavorable class prior. This may explain why the expanded configurations had retained strong performance, even when Spam represented only 1% of the dataset. Scarcity of Spam observations was prevalent, but the evidence weight of its features was still visible and distinguished, and Bernoulli Naive Bayes may have captured such visibilities in the model, based on the observed performance.
+
+These results, however, should not be interpreted as evidence that increasing the number of features inherently improves BernoulliNB or eliminates the weaknesses of class imbalance. Expanded configurations had also differed in their class-conditional probability distributions and the strength of their discriminative features. Consequently, the experiments demonstrated the importance of a feature's informativeness under the constructed conditions, rather than isolating feature count as the singular cause of improved performance.
+
+Overall, the conditional independence experiments suggest that BernoulliNB can remain highly effective under substantial changes in dataset size, class proportions, and smoothing when underlying feature distributions provide sufficiently strong class discrimination. This observation became an important consideration for the subsequent experiments, which examine the model under conditions where the conditional independence assumption is explicitly unsatisfied.
+
+## Conditionally Dependent Synthetic Environment
+
+To investigate the effects of conditional dependence on Bernoulli Naive Bayes for Spam classification, a second synthetic environment was constructed with Bayesian networks. Unlike the previous independent environment, where feature values were generated independently within each class, this environment introduced dependencies between features with directed acyclic graphs (DAGs).
+
+The nodes represent binary features individually, with directed edges indicating conditional dependencies between parent and child nodes. The network generation constructs multiple smaller DAGs and composing them into a larger graph, followed by the probabilistic addition of further edges. The resulting topology was shared between the Spam and Not-Spam classes, while every class received its own conditional probability tables (CPTs). By doing so, the two classes are allowed to exhibit different joint feature distributions without adjusting the underlying network topology.
+
+Conditional probabilities were generated with three configurable dependence modes: positive, negative and neutral. The modes controlled how much a node's conditional probability could deviate from a reference probability across different parent configurations. Positive and negative modes introduced more substantial directional adjustments, while neutral modes introduced smaller or inert adjustments within a specified tolerance. The proportions assigned to these modes determined their probabilities of selection when generating entries for the CPTs, rather than enforcing exact proportions across the entire network.
+
+Observations were then generated with ancestral sampling, following the network's topological ordering. Features were sampled according to its CPT and the values of its parent nodes. The resulting datasets used predetermined class counts, allowing the class prior proportions to be controlled independently of the generative feature process. Marginal probability were obtained with variable elimination, and they were also compared against empirical frequencies from ancestral sampling to validate the sampling procedure against the specified network distributions.
+
+Bernoulli Naive Bayes was subsequently evaluated on such datasets, despite their conditional dependencies. Since the classifier holds the assumption that features are conditionally independent given the class, this environment provided opportunities to investigate and scrutinize its predictive behavior when that assumption is violated.
+
+---
+
+Across the selected experiments, Bernoulli Naive Bayes retained reasonably strong predictive performance despite conditional dependencies being introduced. In Test 5, a dataset containing 1,000 observations with a 60:40 Not-Spam to Spam class distribution had achieved 93% testing accuracy, 90% precision and 92% recall. This demonstrated that the presence of conditional dependencies did not necessarily prevent the classifier from identifying the positive class to an effective degree within the generated environment.
+
+: Conditionally Dependent Test 5: Model Metrics With Conditional Dependence (1.0 Smoothing, 1,000 Observations)
+
+| Metric | training | testing |
+| :--- | ---: | ---: |
+| **tn** | 449.0 | 112.0 |
+| **fp** | 31.0 | 8.0 |
+| **fn** | 40.0 | 6.0 |
+| **tp** | 280.0 | 74.0 |
+| **accuracy** | 0.91 | 0.93 |
+| **precision** | 0.9 | 0.9 |
+| **recall** | 0.88 | 0.92 |
+| **specificity** | 0.94 | 0.93 |
+| **f1** | 0.89 | 0.91 |
+| **fpr** | 0.06 | 0.07 |
+| **fnr** | 0.12 | 0.08 |
+| **num_obs** | 800.0 | 200.0 |
+
+Test 6 examined a more imbalanced distribution, with Spam representing only 5% of 10,000 observations. Although testing accuracy reached 98%, and specificity remained approximately 99%, recall decreased to 67%. This illustrates how high overall accuracy can coexist with a meaningful proportion of missed positive observations, particularly when the positive class is at a major disparity due to under-representation. Despite a larger dataset being used, the classifier did not achieve the same recall observed in Test 5.
+
+It's also notable that testing across all metrics had improved in comparison to testing, though it may have been to random sampling variance rather than testing having an advantage over its corresponding split.
+
+: Conditionally Dependent Test 6: Model Metrics With Conditional Dependence (1.0 Smoothing, 10,000 Observations) (95% Not-Spam, 5% Spam)
+
+| Metric | training | testing |
+| :--- | ---: | ---: |
+| **tn** | 7540.0 | 1888.0 |
+| **fp** | 60.0 | 12.0 |
+| **fn** | 151.0 | 33.0 |
+| **tp** | 249.0 | 67.0 |
+| **accuracy** | 0.97 | 0.98 |
+| **precision** | 0.81 | 0.85 |
+| **recall** | 0.62 | 0.67 |
+| **specificity** | 0.99 | 0.99 |
+| **f1** | 0.7 | 0.75 |
+| **fpr** | 0.01 | 0.01 |
+| **fnr** | 0.38 | 0.33 |
+| **num_obs** | 8000.0 | 2000.0 |
+
+Test 8 altered the proportional distribution of dependence modes, increasing the proportion of neutral adjustments to 80% while reducing positive and negative proportions to 10% each. With a 60:40 class distribution and 10,000 observations, the classifier had achieved 93% testing accuracy and 89% recall. These results indicate that strong predictive performance remained attainable under alternative configurations oriented towards neutrality, however, differences in generated CPTs and class distributions prevent attributing the performance differences between tests exclusively to their dependence-mode proportions.
+
+: Conditionally Dependent Test 8: Model Metrics With Conditional Dependence (10,000 Observations, 60:40 Class Priors) (80% Neutral, 10% Positive, 10% Negative)
+
+| Metric | training | testing |
+| :--- | ---: | ---: |
+| **tn** | 4511.0 | 1141.0 |
+| **fp** | 289.0 | 59.0 |
+| **fn** | 344.0 | 85.0 |
+| **tp** | 2856.0 | 715.0 |
+| **accuracy** | 0.92 | 0.93 |
+| **precision** | 0.91 | 0.92 |
+| **recall** | 0.89 | 0.89 |
+| **specificity** | 0.94 | 0.95 |
+| **f1** | 0.9 | 0.91 |
+| **fpr** | 0.06 | 0.05 |
+| **fnr** | 0.11 | 0.11 |
+| **num_obs** | 8000.0 | 2000.0 |
+
+Finally, Tests 10.1 and 10.2 examined the effect of Laplace smoothing (alpha = 1.0) under a 95:5 Not-Spam to Spam class distribution. Both utilized the same dependent synthetic dataset, with fit_prior being set to False, and identical 80:20 train-test partitions. The only difference between the two experiments are their smoothing parameters, with 10.1 being 0.1 smoothing, and 10.2 being 1.0 smoothing. Their testing results were nearly identical, with both achieving 90% accuracy and 90% Spam recall, while precision was 0.32 and 0.31 respectively. The confusion matrices differed by only one false positive, with both models correctly identifying nine of the ten Spam observations.
+
+The results suggested that changing the smoothing parameters between the two values had negligible influence on predictive performance within this configuration. Despite maintaining relatively high Spam recall, both models returned with low precision, indicating that a large portion of Not-Spam observations were incorrectly classified as Spam. Thus, the comparison suggested that smoothing had little effect on the observed performance, while the classification trade-off remained evident under severe class imbalance. However, this may not be reflective of smoothing differences on the real-world dataset, as there is a substantial difference in the number of distinct features. Smoothing may exhibit different behavior based on how the model behaves under a substantially larger network of data.
+
+Training and Testing 1 are Test 10.1, and Training and Testing 2 are 2 are Test 10.2. Diff directly subtracts the respectively splits between one another to compute the difference in training and testing metrics.
+
+: Conditionally Dependent Tests 10: Model Metrics With Conditional Dependence (0.1 vs 1 Smoothing) (Fit Priors Off)
+
+| Metric | training1 | training2 | testing1 | testing2 | train_diff | test_diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **tn** | 703.0 | 701.0 | 171.0 | 170.0 | 2.0 | 1.0 |
+| **fp** | 57.0 | 59.0 | 19.0 | 20.0 | -2.0 | -1.0 |
+| **fn** | 5.0 | 5.0 | 1.0 | 1.0 | 0.0 | 0.0 |
+| **tp** | 35.0 | 35.0 | 9.0 | 9.0 | 0.0 | 0.0 |
+| **accuracy** | 0.92 | 0.92 | 0.9 | 0.9 | 0.0 | 0.0 |
+| **precision** | 0.38 | 0.37 | 0.32 | 0.31 | 0.01 | 0.01 |
+| **recall** | 0.88 | 0.88 | 0.9 | 0.9 | 0.0 | 0.0 |
+| **specificity** | 0.92 | 0.92 | 0.9 | 0.89 | 0.0 | 0.01 |
+| **f1** | 0.53 | 0.52 | 0.47 | 0.46 | 0.01 | 0.01 |
+| **fpr** | 0.08 | 0.08 | 0.1 | 0.11 | 0.0 | -0.01 |
+| **fnr** | 0.12 | 0.12 | 0.1 | 0.1 | 0.0 | 0.0 |
+| **num_obs** | 800.0 | 800.0 | 200.0 | 200.0 | 0.0 | 0.0 |
+
+Overall, these experiments demonstrated that Bernoulli Naive Bayes can retain useful predictive performance even when its conditional independence assumption is violated. Nevertheless, its performance was sensitive to the surrounding experimental conditions, especially in regards to class imbalance and the balance between false positives and false negatives. The results also reinforced the importance of evaluating precision and recall as a potential trade-off relationship paired with accuracy considerations, as strong aggregate accuracy does not necessarily imply effective identification of a minority class.
+
+The topology and conditional probability table evaluations provide additional context for interpreting the dependent synthetic experiments. The generated Bayesian network contained 26 nodes across eight topological layers, with an average in-degree of approximately 2.92, and a maximum in-degree of 5. Consequently, some variables had been conditioned on as many as five parent variables, requiring up to 32 conditional probability configurations per node. The CPT evaluation also demonstrated that the resulting dependencies were not uniformly positive, negative or negligible. Across the 76 parent-child relationships, approximately 40% of the evaluated conditional effects were positive, 35-36% were negative, and 24% were near-zero for both Spam and Not-Spam. Furthermore, the direction of a parent's conditional effect had changed across different configurations of other parent variables within approximately 83-86% of relationships. This suggests that the synthetic environment incorporated substantial context-dependent variation rather than depending exclusively on consistent, unidirectional dependencies.
+
+However, this complexity should not be conflated with being sufficiently representative within an empirical environment. Although the Bayesian network provided a controlled environment for evaluating BernoulliNB when conditional dependence was enforced, its topology and CPTs were generated with predefined probabilistic and structural expectations instead of being learned from observed Spam data. The relatively similar aggregate distributions of conditional effects between the two classes also do not establish that the resulting joint distributions resembled the real-world class messages. Real-world dependencies are inferred to exhibit different structures and strengths pertaining to context dependence, including relationships that the generator does not capture within this methodology. Therefore, these experiments demonstrate BernoulliNB's behavior under a deliberately constructed form of conditional dependence, rather than establishing its responses to a full range of dependencies within empirical Spam datasets. This distinction is important when interpreting the synthetic results as preliminary groundwork for subsequent empirical evaluation.
+
+## Empirical Dataset and Preparation
+
+### Dataset Origin and Scope
+
+[Discord Phishing Scam Dataset](https://huggingface.co/datasets/wangyuancheng/discord-phishing-scam)
+
+An empirical dataset called "Discord Phishing Scam Dataset" was obtained from Hugging Face to examine Bernoulli Naive Bayes performance in classifying scam-related messages. The dataset is titled around phishing and scams, but its documentation describes the classification task more broadly, as determining whether a Discord message is attempting to either scam or spam users. The positive class also includes phishing attempts, false giveaways, Discord Nitro-related scams, crypto-currency airdrops, credential stealers, and conventional spam bursts. Consequently, the task for classification is not restricted to phishing detection alone, but encompasses a broader category of potentially malicious or unsolicited communication.
+
+Based on the dataset's documentation, messages had been collected from private communities within Discord by the dataset author between January 2024, and June 2025. The collection initially had around 80,000 messages, and was subsequently reduced with several filtering procedures. Such procedures included the exclusion of messages with three or fewer whitespace-separate words, bot-generated messages, explicit system messages, stickers, embeds, and messages having predominantly symbols and emojis in their feature content. Identical messages from the same user were de-duplicated, so only the first occurrence is contained within the dataset. The documentation also reports an original collection of 2,000 observations, which is composed of 1,722 Clean and 278 Scam messages.
+
+### Exploratory Analysis
+
+Preliminary exploratory analysis had been conducted to examine the dataset's class distribution, vocabulary, and dimensionality before model evaluation took place. The text corpus was transformed into a binary document-term matrix with CountVectorizer, with English stop-words being removed. This had produced 4,138 unique features across 1,830 observations. Of the 7,572,540 possible matrix entries, only 11,444 had been revealed to be non-zero, which resulted in a density of approximate 0.151% and sparsity of 99.849%.
+
+Feature-frequency analysis had further revealed that 2,538 features occurred only once, while 3,754 occurred no more than five times across the entire dataset. This indicated that the vocabulary content contained a substantial proportion of observed features that were infrequent. Such sparsity is relevant for BernoulliNB because its class-conditional probability estimates are biased on binary feature occurrences, making the representation and treatment of rare features potentially consequential for empirical performance.
+
+Feature prevalence for class-specificity had also revealed differences within the vocabulary associated with Clean and Scam messages. Among the most prevalent Scam features were 'nitro', 'free', 'url', 'like', 'bro', and 'just'. For Clean-classed messages, frequently occurring features were 'like', 'bro', 'just', and 'url'. Notably, several features had appeared in both classes, though their within-class prevalence had differed. For instance, 'url' was within approximately 39.80% of scam messages compared with 8.66% of Clean messages, while 'nitro' had appeared in approximately 25.37% and 3.74% respectively. Such differences suggested that individual features could provide varying degrees of class-discriminative information, though their presence alone is not enough to establish that a message belongs to either category.
+
+### Dataset Limitations and Preparation Considerations
+
+Several characteristics of the dataset were considered prior to interpreting empirical results. Firstly, the observations originated from a limited collection of private Discord communities instead of a representative sample of the general platform. Additionally, the procedures for collection and filtering had excluded specific message types, which included short messages, system messages and content generated by bots. The corpus that resulted from such decisions therefore represents a particular subset of Discord communication instead of the full range of messages that may be encountered in practice.
+
+The positive class also combined multiple forms of scam and spam behavior rather than being homogeneously spam, so there may be different linguistic patterns that are exhibited. Furthermore, though the dataset documentation identifies both English and Hindi, text preparation procedures use English stop-word removal. This may affect the treatment of messages containing other languages or mixed-language content. Platform-related textual markers, such as URL indicators and Discord invitations, were retained alongside general vocabulary due to potentially providing relevant contextualization for classification.
+
+These characteristics established the context for which BernoulliNB is empirically evaluated, as well as for future considerations regarding the representative details of the synthetic environments in comparison. In particular, the substantial class imbalance and high-dimensional, sparse feature representation provide empirical conditions against which the preceding synthetic experimental attempts can be compared. However, the limited collection domain within the dataset, as well as constraints provided from pre-processing are to be considered when generalizing resulting observations beyond this particular corpus.
+
+## Configuration and Evaluation
+
+The empirical and synthetic experiments were configured to facilitate cross-comparison of Bernoulli Naive Bayes performance under corresponding model parameters. The dependent synthetic environment had been parameterized with the class distribution observed from the empirical Discord dataset. Dataset 11 in particular contained 201 Spam Observations and 1,629 Not-Spam observations, reproducing the empirical dataset's class observation counts. The Bayesian network was generated with five initial trees, a generator depth parameter of three, a connection probability of 0.2 for each edge, and a master seed of 50. The resulting topology was retained across the dependent synthetic environments. Its topological evaluation identified eight generations, corresponding to a maximum root-to-node depth of seven edges, with a maximum in-degree of five and an average in-degree of approximately 2.92. The conditional probability adjustment proportion were configured as 35% positive, 15% negative, and 50% neutral. It is the same topological structure as the past synthetic dependent tests, as no new topology was generated.
+
+```{r topo_image, echo=FALSE, fig.cap="Conditional Dependence DAG Topology", fig.align="center", out.width="70%"}
+knitr::include_graphics("data/images/conditional_dependence_dag_topology.png")
+```
+
+Both of the environments had been evaluated with an 80:20 training-testings split for primary comparisons. Synthetic experiments used predefined binary features generated with Bayesian-network sampling, whereas the empirical experiments had used binary text representations produced with CountVectorizer. Synthetic features did not undergo linguistic pre-processing. The empirical text corpus was evaluated under two primary configurations: English stop-words retained, and English stop-words removed. Additional empirical configurations applied minimum document-frequency filtering (min_df = 2), excluding features that occurred in fewer than two documents within the vectorizer's fitting corpus.
+
+Four empirical model configurations had been evaluated. Comparison 1 utilized 0.1 smoothing, with uniform class priors from fit_prior = False and a default minimum document frequency Comparison 2 retained these model parameters, but introduced min_df = 2. Comparison 3 had increased the smoothing to 1.0, while retaining fit_prior = False, and min_df = 2. Comparison 4 returned to 0.1 smoothing, and class-prior estimation was enabled (fit_prior = True), with min_df = 2. Each comparison evaluated both stop-word configurations.
+
+The synthetic experiments were configured to correspond with the empirical model parameters whenever appropriate. Test 13 used alpha = 0.1 and fit_prior = False, corresponding to Empirical Comparisons 1 and 2. Test 14 used alpha = 1.0 and fit_prior = False, corresponding to Comparison 3. Test 11 used alpha = 0.1 and fit_prior = True, corresponding to Comparison 4.
+
+The synthetic experiments used a random state of 5, while empirical Comparisons 1-3 used a random state of 12, and Comparison 4 used a random state of 13. Accordingly, the experiments shared their principle model configurations and training-testing splits, though identical random partitions were not utilized. The synthetic environment did not incorporate the empirical stop-word removal or minimum document-frequency procedures, which is a methodology limitation that is discussed in a separate segment. The BernoulliNB configurations specified force_alpha = True, binarize = None, and class_prior = None. Class priors were estimated from the training observations.
+
+Model performance was evaluated with confusion matrices and the derived metric types used in past model evaluations: accuracy, precision, recall, specificity, F1-score, false-positive rate and false-negative rate. Metrics were calculated separately for the training and testing partitions. For the synthetic environment, the positive class was defined as Spam, while Not-Spam was treated as the negative class. The labels in the empirical experiment are adjusted to "Clean" for the negative class, and "Scam" as the positive class.
+
+The resulting testing confusion matrices and metrics are summarized below, with empirical results being separated by stop-word configuration, while synthetic results are presented under their corresponding test identifiers. All values are referring to testing partitions, with the training metrics having been recorded for each experiment to provide separate performance evaluations.
+
+: Empirical Model Performance Comparison: Stop-Words Kept and Removed (89% Clean vs. 11% Scam)
+
+| Exp. | Variant | TN | FP | FN | TP | Accur. | Precis. | Recall | Specificity | F1 | FPR | FNR |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Kept | 313 | 13 | 7 | 33 | 0.95 | 0.72 | 0.82 | 0.96 | 0.77 | 0.04 | 0.18 |
+| 1 | Removed | 308 | 18 | 7 | 33 | 0.93 | 0.65 | 0.82 | 0.94 | 0.73 | 0.06 | 0.18 |
+| 2 | Kept | 310 | 16 | 8 | 32 | 0.93 | 0.67 | 0.80 | 0.95 | 0.73 | 0.05 | 0.20 |
+| 2 | Removed | 305 | 21 | 7 | 33 | 0.92 | 0.61 | 0.82 | 0.94 | 0.70 | 0.06 | 0.18 |
+| 3 | Kept | 317 | 9 | 16 | 24 | 0.93 | 0.73 | 0.60 | 0.97 | 0.66 | 0.03 | 0.40 |
+| 3 | Removed | 318 | 8 | 17 | 23 | 0.93 | 0.74 | 0.57 | 0.98 | 0.65 | 0.02 | 0.42 |
+| 4 | Kept | 318 | 8 | 19 | 21 | 0.93 | 0.72 | 0.52 | 0.98 | 0.61 | 0.02 | 0.48 |
+| 4 | Removed | 322 | 4 | 19 | 21 | 0.94 | 0.84 | 0.52 | 0.99 | 0.65 | 0.01 | 0.48 |
+
+: Synthetic Model Performance Comparison: Corresponding Synthetic Tests (89% Clean vs. 11% Scam)
+
+| Exp. | TN | FP | FN | TP | Accur. | Precis. | Recall | Specificity | F1 | FPR | FNR |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 11 | 322 | 4 | 13 | 27 | 0.95 | 0.87 | 0.68 | 0.99 | 0.76 | 0.01 | 0.32 |
+| 13 | 313 | 13 | 6 | 34 | 0.95 | 0.72 | 0.85 | 0.96 | 0.78 | 0.04 | 0.15 |
+| 14 | 313 | 13 | 6 | 34 | 0.95 | 0.72 | 0.85 | 0.96 | 0.78 | 0.04 | 0.15 |
+
+The empirical and synthetic evaluations had exhibited various degrees of correspondence across the model configuration matches. The closest correspondence occurred with Empirical Comparison 1 with stop-words retained, and Synthetic 13. Both used 0.1 smoothing and uniform class priors. Their testing confusion matrices had shared identical true-negative and false-positive counts (313 and 13 respectively) while differing by one observation in both false negatives and true positives. The resulting accuracy, precision, specificity and false-positive rate were also identical when rounded to two decimal places. Recall and F1-score had differed slightly, with the synthetic model achieving 85% and 78%, compared to 82% and 77% for the empirical model.
+
+Empirical Comparison 2, which had also corresponded to Synthetic Test 13 with smoothing and class-prior configuration, had exhibited a less pronounced correspondence numerically. The empirical configurations had achieved testing recall values of 80% and 82%, with stop-words retained and removed respectively, compared to 85% from the synthetic model. Their F1-scores were 73% and 70%, compared to 78%. Unlike Empirical Comparison 1 however, both empirical configurations had applied a minimum document-frequency threshold of 2 during vectorization, which was a pre-processing condition without a direct equivalent in the synthetic environment.
+
+The remaining matched configurations had exhibited less correspondence. Empirical Comparison 3 corresponded to Synthetic Test 14, and had produced a testing recall of 60% with stop-words retained, and 57% with stop-words removed. Compared to 85% for the synthetic model, it is substantially lesser than the anticipated projection. Similarly, Empirical Comparison 4 corresponded to Synthetic Test 11, and had achieved a recall of 52% under both stop-word configurations, compared to 68% for the synthetic testing model. Across all of the evaluations, the extent of correspondence had varied by configuration. The comparisons were conducted with different feature-generation and procedures for pre-processing, as well as differing random partitions. Consequently, they represented comparisons of performance in classification under corresponding model configurations instead of evaluations on identical feature spaces or data partitions.
+
+# Discussion
+
+## Interpretation of Findings
+
+The conditionally independent experiments had demonstrated that BernoulliNB could maintain strong classification performance across differing observation counts and class proportions, provided that their underlying distributions with features contained sufficient discriminative value. It was particularly evident with the comparisons between the initial five-feature configurations and the expanded configurations. Under a 1% Spam prior, the initial configuration had exhibited reduced Spam recall, whereas the expanded configurations had maintained substantially stronger, near-perfect performance. It may be suggested that classification effectiveness was influenced not just by the number of observations or features, but rather by the informativeness of their class-conditional distributions.
+
+The behavior could be understood through BernoulliNB's accumulated likelihood evidence. Its classification process evaluated both the presence and absence of binary features:
+
+\[
+P(X\mid Y = c) =
+\prod_{j = 1}^{d}
+p_{jc}^{x_j}(1-p_{jc})^{1-x_j}
+\]
+
+Consequently, a sufficient informative collection of features could outweigh an unfavorable class prior. For instance, a 1% Spam prior produces prior log-odds of approximately -4.595. Therefore, the accumulated feature evidence must favor Spam sufficiently to overcome that initial disadvantage. The expanded configurations had demonstrated that this was possible under specified synthetic conditions.
+
+The dependent experiments provided a complementary finding as well. Although the generated Bayesian networks, introduced conditional relationships that had explicitly violated BernoulliNB's independence assumption, the classifier had continued to achieve useful predictive performance across the evaluated configurations. This illustrates a relevant distinction for defensibly estimating the complete joint probability distribution and producing satisfactory classification decisions. BernoulliNB approximates the joint likelihood with independently estimated feature probabilities, though inaccuracies in this approximation do not necessarily prevent the resulting decision function from distinguishing classes effectively.
+
+However, conditional dependence can still impact classification. Correlated features can still contribute redundant evidence, potentially exaggerating the likelihood of particular classes, while other dependencies can introduce relationships that the classifier can't represent well. The effects therefore depend on the underlying probability distributions rather than just the mere existence of dependence.
+
+The empirical Discord evaluation had introduced additional complexity with its highly sparse textual representation, large lexicographic vocabulary, and substantial class prior imbalance. Several synthetic and empirical configurations had comparable performance metrics, though the degree of correspondence had varied. The closest correspondence had occurred between Empirical Comparison 1 with stop-words kept, and Synthetic Test 13. Several metrics were identical when rounded to two-decimal places. Other comparisons had demonstrated notable differences, especially with recall. These results had indicated that selected synthetic configurations may produce outcomes resembling those observed empirically, but did not consistently reproduce empirical performance.
+
+## Representativeness and Behavioral Sufficiency
+
+One of the more significant methodological insights from this investigation concerns the distinction regarding synthetic representativeness and behavioral usefulness.
+
+A synthetic environment may not need to reproduce every characteristic of an empirical environment and its complexities to provide useful insights about an analytical objective. For instance, investigating the effects of class imbalance had no requirement for reproducing vocabulary, grammar, or linguistic patterns within an actual Discord community or its age brackets. A controlled binary feature environment could provide sufficient conditions for examining how class priors may interact with feature informativeness.
+
+Similarly, a Bayesian network introduces conditional dependencies with requiring the topology to be acquired from empirical observations. Though such networks may not be very representative of the real-world relations between words and messages, they can provide controlled environments for examining classifier behavior when its independence assumption is unsatisfied.
+
+It is a particularly important distinction to the observed synthetic and empirical correspondence. The networks that were generated had not been intended to reproduce Discord communication faithfully. The structures and CPTs had been constructed with predefined assumptions and inferences about the nature of the data and its relations, given that it was an explicit constraint when making decisions for the methodology that the empirical data of the classifier problem would not be examined prior to preliminary analysis. Nevertheless, certain configurations had produced classification metrics that were comparable to what was obtained from the empirical dataset.
+
+Such correspondence suggested that selected synthetic properties could be sufficient for investigating particular aspects of classifier behavior, even when the environment is not structurally or distributionally representative of its empirical counterpart.
+
+Though, similar aggregate metrics are not necessarily sufficient for establishing equivalent underlying distributions or the mechanisms behind classification. Two datasets could produce comparable accuracy, recall and other metrics, while still differing substantially in their feature relationships and individual classification outcomes. The results should henceforth be interpreted as correspondence between selected performance characteristics, rather than evidence that such synthetic networks had successfully simulated the empirical dataset.
+
+An interesting parallel with BernoulliNB could actually be presented. The classifier utilizes a simplified, compressed representation of potentially dependent feature relationships, yet may retain useful predictive performance when its approximate likelihood estimates preserve sufficient discriminative information. Likewise, the synthetic experimentation may remain useful when properties are preserved in relevance to a narrowly defined research objective, even without reproducing the empirical environment in totality.
+
+The implication is not that representative is unimportant or negligible, but rather, that its required degree is dependent on its intended application. Preliminary behavioral investigation could require less comprehensive reproduction than a synthetic dataset intended to replace empirical observations or support operational deployment.
+
+## Methodological Implications
+
+There were several assumptions within this methodology that constrain the interpretation of the results. To start, the independent generator utilized manually specified feature probabilities, while the dependent generator had introduced predefined network structures and class-specific conditional probability tables. Such choices had provided control over experimental conditions and properties, but they are not sufficient to establish that the distributions generated were reflective of actual communicative behavior.
+
+In particular, the dependent networks had shared a topology between both classes, meaning that differences within their relationships were expressed with CPTs instead of entirely different graph structures. Positive, negative and neutral dependencies encoded via mode proportions were also constructed experimentally instead of being derived from observed feature relationships, and consequently, such results are conditional on particular structure and probability distributions.
+
+The final synthetic and empirical comparisons had also differed within their feature representations. The synthetic environments used manually specified binary variables, as opposed to the empirical dataset which used binary textual features that were extracted through CountVectorizer. The representation of the empirical data contained thousands of vocabulary features, and many of which had occurred infrequently. There exhibited substantial sparsity as well. Such characteristics were not reproduced by the synthetic generators, nor was there a mode or implemented consideration for how such complexities could be captured adequately.
+
+To add, the empirical dataset had been labelled Clean and Spam, as opposed to the synthetic experiments using Not-Spam and Spam. Despite these categories being treated as operationally corresponding for their binary comparisons, they were not semantically identical, nor were they exclusively semantic. Spam generally describes unsolicited communities, whereas scams involve deceptive attempts to obtain various material sources, such as money, credentials, and other benefits. A message could belong to either category without necessarily belonging to the other, and there are debatable cases of such classes being interchangeable for particular features.
+
+The empirical evaluation had also been restricted to textual content. Images, attachments, embeds, sender characteristics, account information and communicative history had no incorporation into the feature representation, which may differ greatly from existing frameworks around Spam filtering. Consequently, the classifier had evaluated a particular textual representation of the dataset instead of the full available information within the original communicative environment. Such restrictions, alongside the collection for the dataset and its pre-processing procedures, limit how general the findings could be beyond the evaluated corpus.
+
+To finalize, the experiments depended on selected random seeds and train-test partitions. Though the independent synthetic experiments had utilized multiple seeds to examine sampling variation, final cross-environment comparisons had individual experimental realizations. The use of predetermined class counts had also controlled class proportions, instead of permitting natural fluctuation with independent class sampling. Future comparisons with repeated partitions and alternative network configurations could provide more qualified assessment of such stability in observed correspondence.
+
+## Limitations and Future Work
+
+For future investigations, the empirical evaluation could be extended towards other environments and domains where communication is highly accessible, particularly Email datasets. The structures that messages have, their vocabulary, and the potential indicators of malicious communicative content may differ from Discord. Domains where Spam and Scam classification questions apply often depend on the particular population being targeted by said messages. For instance, the age bracket differences between Discord and Email may differ greatly, as there may be a younger, more casual population within Discord, as opposed to a more mature, older age bracket within Email communication. Business and communities differ with what Spam and Scam tactics may be effective or reproducible, especially with consideration of pre-existing Spam/Scam detectors that both platforms may already have. As such, even the classifier problem itself can be re-factored depending on what domain of interest is of question. Separating conventional Spam phishing, impersonation, and other potential forms of communicative fraud can also provide more precise conclusions and understandings of how classification behavior can change across positive-class categories.
+
+Other classifier models, including MultinomialNB, ComplementNB, Logistic Regression and Support Vector Machines can also provide additional comparative baselines, as BernoulliNB isn't the only appropriate classifier approach for related human-digital problems. Other synthetic-generative methodologies, such as empirically informed Bayesian networks, copula-based generation, and language-model-based generation can also be examined, though their interpretations and justifications may differ substantially under context for Spam classification. These approaches offer various forms of statistical and structural representation, and their utility worth depends on the properties that are being investigated.
+
+From a broader lens, future experiments may incorporate repeated empirical and synthetic partitions, alternative network topologies, as well as additional measures of distributional correspondence. Further scrutiny for seeds and stochastic processes can further qualify and reinforce particular arguments as well, given that inductive bias is a common point of contention for synthetic generative environments. This could help distinguish if observed performance similarities are stable properties of particular configurations, or if adversely, they are consequences of selected experimental realizations.
+
+# Conclusions
+
+This investigation examined the predictive behavior of Bernoulli Naive Bayes under controlled synthetic conditions and evaluated selected configurations in comparison to an empirical Discord phishing and scam dataset. The independent experiments had demonstrated that the informativeness of features, as well as accumulated likelihood evidence could substantially influence classification performance, including under circumstances of significant class imbalance. The dependent experiments had further demonstrated how violations of conditional independence had not necessarily prevented the classifier from achieving predictive results considered useful.
+
+The empirical comparisons had exhibited varying degrees of correspondence with synthetic results. Although certain configurations had produced performance metrics that were closely aligned, others had demonstrated more substantial differences that weren't in major agreement. Such outcomes do not establish that synthetic environments accurately represented Discord communication, or that their results could be generalized to other classification domains.
+
+Nevertheless, the investigation highlighted an important methodological distinction: synthetic environments may provide useful preliminary insights into specific model behaviors without necessitating a faithful reproduction of the empirical environment. Their usefulness depended on whether the properties preserved were relevant to the analytical objective, rather than exclusively upon overall representativeness.
+
+The findings support the utility of controlled synthetic experimentation as a preliminary approach for investigating classifier behavior, while also emphasizing the continued importance of empirical validation. Further evaluation across different datasets, domains of communication and synthetic-generative methodologies would be necessary to establish how broad the applicability of synthetic approaches can be.
+
+
+
+
+
+
