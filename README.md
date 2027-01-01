@@ -106,7 +106,7 @@ Stores experiment outputs, organized by experimental environment.
 
 Most experimental results are stored as CSV files for subsequent inspection, comparison, and reporting.
 
-## REQUREMENTS
+## REQUIREMENTS
 
 ### Python
 
