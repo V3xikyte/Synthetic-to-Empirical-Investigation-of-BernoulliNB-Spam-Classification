@@ -106,7 +106,7 @@ Stores experiment outputs, organized by experimental environment.
 
 Most experimental results are stored as CSV files for subsequent inspection, comparison, and reporting.
 
-## REQUREMENTS
+## REQUIREMENTS
 
 ### Python
 
@@ -157,8 +157,8 @@ Pandoc is required for report rendering. A LaTeX distribution, such as TinyTeX, 
 Clone the repository:
 
 ```bash
-git clone https://github.com/V3xikyte/NaiveBayesEmpiricalAudit.git
-cd NaiveBayesEmpiricalAudit
+git clone https://github.com/V3xikyte/Synthetic-to-Empirical-Investigation-of-BernoulliNB-Spam-Classification.git
+cd Synthetic-to-Empirical-Investigation-of-BernoulliNB-Spam-Classification
 ```
 
 Create a virtual environment:
