@@ -6,7 +6,7 @@ from helpers.dag_packaging import save_fixed_dag, generate_dag_cpts, dag_cpt_syn
 from helpers.dependent_generators import dependent_dataset_generator
 from pathlib import Path
 from pprint import pformat
-from data.proportion_dictionaries.dependent_proportions.dependent_origin_01 import spam_cpt, not_spam_cpt
+from data.proportion_dictionaries.dependent_proportions.dependent_origin_000 import spam_cpt, not_spam_cpt
 
 # [===================================================================================================]
 
@@ -44,7 +44,7 @@ dag_01.add_edges_from([
     ("B2", "B4")
 ])
 
-save_fixed_dag(dag_01, "data/dependent_graphs/dag_01.graphml")
+save_fixed_dag(dag_01, "data/dependent_graphs/dag_010.graphml")
 
 # Generate and assemble class dataset
 testing_spam_dataset = dependent_dataset_generator(dag_01, spam_cpt, 4000, 1, "Spam")
@@ -52,7 +52,7 @@ testing_ham_dataset = dependent_dataset_generator(dag_01, not_spam_cpt, 6000, 1,
 testing_full_dataset = pd.concat([testing_ham_dataset, testing_spam_dataset], ignore_index = True)
 final_testing_dataset = testing_full_dataset.sample(frac = 1, random_state = 5).reset_index(drop = True)
 
-output_path = Path("data/dependent_datasets/dependent_data01.csv")
+output_path = Path("data/dependent_datasets/dependent_data010.csv")
 output_path.parent.mkdir(parents = True, exist_ok = True)
 
 final_testing_dataset.to_csv(output_path, index = False)
@@ -61,7 +61,7 @@ spam_cpts = generate_dag_cpts(dag_01, random_state = 5)
 not_spam_cpts = generate_dag_cpts(dag_01, random_state = 10)
 
 # Write the CPTs into a Python file
-output_path = Path("data/proportion_dictionaries/dependent_proportions/dependent_props_01.py")
+output_path = Path("data/proportion_dictionaries/dependent_proportions/dependent_props_010.py")
 
 output_path.parent.mkdir(parents = True, exist_ok = True)
 
@@ -78,12 +78,12 @@ with output_path.open("w", encoding = "utf-8") as file:
 
 dag_02 = dag_cpt_synthesizer(
     1, ["A"], 3, 0.4, 10,
-    "data/dependent_graphs/dag_02.graphml",
+    "data/dependent_graphs/dag_020.graphml",
     4000, 6000,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data02.csv",
+    "data/dependent_datasets/dependent_data020.csv",
     (0.35, 0.15, 0.50),
-    "dependent_props_02")
+    "dependent_props_020")
 
 # [===================================================================================================]
 
@@ -96,12 +96,12 @@ dag_02 = dag_cpt_synthesizer(
 
 dag_03 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_03.graphml",
+    "data/dependent_graphs/dag_030.graphml",
     4000, 6000,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data03.csv",
+    "data/dependent_datasets/dependent_data030.csv",
     (0.35, 0.15, 0.50),
-    "dependent_props_03"
+    "dependent_props_030"
 )
 
 # [===================================================================================================]
@@ -111,12 +111,12 @@ dag_03 = dag_cpt_synthesizer(
 
 dag_04 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_04.graphml",
+    "data/dependent_graphs/dag_040.graphml",
     4000, 6000,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data04.csv",
+    "data/dependent_datasets/dependent_data040.csv",
     (0.0, 0.0, 1.00),
-    "dependent_props_04"
+    "dependent_props_040"
 )
 
 # [===================================================================================================]
@@ -126,12 +126,12 @@ dag_04 = dag_cpt_synthesizer(
 
 dag_05 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_05.graphml",
+    "data/dependent_graphs/dag_050.graphml",
     400, 600,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data05.csv",
+    "data/dependent_datasets/dependent_data050.csv",
     (0.35, 0.15, 0.50),
-    "dependent_props_05"
+    "dependent_props_050"
 )
 
 # [===================================================================================================]
@@ -141,12 +141,12 @@ dag_05 = dag_cpt_synthesizer(
 
 dag_06 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_06.graphml",
+    "data/dependent_graphs/dag_060.graphml",
     500, 9500,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data06.csv",
+    "data/dependent_datasets/dependent_data060.csv",
     (0.35, 0.15, 0.50),
-    "dependent_props_06"
+    "dependent_props_060"
 )
 
 # [===================================================================================================]
@@ -180,12 +180,12 @@ dag_072 = dag_cpt_synthesizer(
 
 dag_08 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_08.graphml",
+    "data/dependent_graphs/dag_080.graphml",
     4000, 6000,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data08.csv",
+    "data/dependent_datasets/dependent_data080.csv",
     (0.1, 0.1, 0.8),
-    "dependent_props_08"
+    "dependent_props_080"
 )
 
 # [===================================================================================================]
@@ -195,12 +195,12 @@ dag_08 = dag_cpt_synthesizer(
 
 dag_09 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_09.graphml",
+    "data/dependent_graphs/dag_090.graphml",
     9500, 500,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data09.csv",
+    "data/dependent_datasets/dependent_data090.csv",
     (0.35, 0.15, 0.50),
-    "dependent_props_09"
+    "dependent_props_090"
 )
 
 # [===================================================================================================]
@@ -209,12 +209,12 @@ dag_09 = dag_cpt_synthesizer(
 
 dag_10 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.3, 15,
-    "data/dependent_graphs/dag_10.graphml",
+    "data/dependent_graphs/dag_100.graphml",
     50, 950,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data10.csv",
+    "data/dependent_datasets/dependent_data100.csv",
     (0.35, 0.15, 0.50),
-    "dependent_props_10"
+    "dependent_props_100"
 )
 
 # [===================================================================================================]
@@ -223,16 +223,16 @@ dag_10 = dag_cpt_synthesizer(
 
 # [===================================================================================================]
 
-# Test 11: Knowing the class priors, observation counts and feature overlap, the following structure and CPT distribution is proposed:
+# Test 11: Knowing the
 
 dag_11 = dag_cpt_synthesizer(
     5, ["A", "B", "C", "D", "E"], 3, 0.2, 50,
-    "data/dependent_graphs/dag_11.graphml",
+    "data/dependent_graphs/dag_110.graphml",
     201, 1629,
     "data/proportion_dictionaries/dependent_proportions",
-    "data/dependent_datasets/dependent_data11.csv",
+    "data/dependent_datasets/dependent_data110.csv",
     (0.35, 0.15, 0.5),
-    "dependent_props_11"
+    "dependent_props_110"
 )
 
 # [===================================================================================================]

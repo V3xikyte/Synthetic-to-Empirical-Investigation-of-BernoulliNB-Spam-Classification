@@ -91,7 +91,24 @@ X, y, test_size = t_size, random_state = r_state, stratify = y
 
     return dependent_results_dataframe(training_metrics, testing_metrics)
 
-# Elaborate on this
+# [===================================================================================================]
+
+# Given model, feature matrix, and target vector, returns a dataframe of performance metrics.
+# Commonly used within empirical model evaluations.
+# Intended for real-world datasets that have undergone preprocessing and feature extraction.
+# Unlike dependent_model_run(), the feature matrix and target vector are provided separately, rather than being extracted from a single dataframe.
+
+# | model: The BernoulliNB model object configured with the desired settings
+# | X: The dataframe or feature matrix containing the 0/1 binary predictor features
+# | y: The series or target vector containing the corresponding class labels
+# | t_size: The float training-test split value for the model (Ex: 0.2 for an 80/20 Training/Testing split)
+# | r_state: The integer random_state provided to the training-testing split
+# | negative_label: The string label considered negative within the confusion matrix
+# | positive_label: The string label considered positive within the confusion matrix
+
+# Output is a dataframe with two columns: One for the model's training scores, and one for its testing scores.
+# The function uses the same metric_computer() and dependent_results_dataframe() utilities as dependent_model_run(), maintaining consistency in performance evaluation.
+# This is a SINGLE model evaluation, not a comparative model evaluation.
 
 def real_world_model_run(
     model, X, y, t_size, r_state, negative_label, positive_label

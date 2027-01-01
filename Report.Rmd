@@ -353,7 +353,9 @@ These characteristics established the context for which BernoulliNB is empirical
 
 The empirical and synthetic experiments were configured to facilitate cross-comparison of Bernoulli Naive Bayes performance under corresponding model parameters. The dependent synthetic environment had been parameterized with the class distribution observed from the empirical Discord dataset. Dataset 11 in particular contained 201 Spam Observations and 1,629 Not-Spam observations, reproducing the empirical dataset's class observation counts. The Bayesian network was generated with five initial trees, a generator depth parameter of three, a connection probability of 0.2 for each edge, and a master seed of 50. The resulting topology was retained across the dependent synthetic environments. Its topological evaluation identified eight generations, corresponding to a maximum root-to-node depth of seven edges, with a maximum in-degree of five and an average in-degree of approximately 2.92. The conditional probability adjustment proportion were configured as 35% positive, 15% negative, and 50% neutral. It is the same topological structure as the past synthetic dependent tests, as no new topology was generated.
 
-[Image of Topology]
+```{r topo_image, echo=FALSE, fig.cap="Conditional Dependence DAG Topology", fig.align="center", out.width="70%"}
+knitr::include_graphics("data/images/conditional_dependence_dag_topology.png")
+```
 
 Both of the environments had been evaluated with an 80:20 training-testings split for primary comparisons. Synthetic experiments used predefined binary features generated with Bayesian-network sampling, whereas the empirical experiments had used binary text representations produced with CountVectorizer. Synthetic features did not undergo linguistic pre-processing. The empirical text corpus was evaluated under two primary configurations: English stop-words retained, and English stop-words removed. Additional empirical configurations applied minimum document-frequency filtering (min_df = 2), excluding features that occurred in fewer than two documents within the vectorizer's fitting corpus.
 

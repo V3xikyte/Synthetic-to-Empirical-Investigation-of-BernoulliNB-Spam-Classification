@@ -61,8 +61,8 @@ results_path.mkdir(parents = True, exist_ok = True)
 # MANUAL DEPENDENCY DAG
 # The manually constructed DAG and its CPTs were used to generate Dataset 01.
 
-dag_01 = load_fixed_dag("data/dependent_graphs/dag_01.graphml")  # Topology DAG
-dataset_01 = pd.read_csv("data/dependent_datasets/dependent_data01.csv")  # Observational Data
+dag_01 = load_fixed_dag("data/dependent_graphs/dag_010.graphml")  # Topology DAG
+dataset_01 = pd.read_csv("data/dependent_datasets/dependent_data010.csv")  # Observational Data
 
 # Terminology: A DAG is a directed acyclic graph.
 # It is used as a Bayesian network for simulating conditional dependence, given a class.
@@ -98,24 +98,24 @@ final_df.to_csv("results/dependent_results/dependent_results013.csv", index = Tr
 # TEST 2: 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
 # Single Root Tree
 
-dataset_02 = pd.read_csv("data/dependent_datasets/dependent_data02.csv")
+dataset_02 = pd.read_csv("data/dependent_datasets/dependent_data020.csv")
 
 final_df = dependent_model_run(b_model, dataset_02, 0.2, 5, "Class", "Not Spam", "Spam")
-final_df.to_csv("results/dependent_results/dependent_results02.csv", index = True)
+final_df.to_csv("results/dependent_results/dependent_results020.csv", index = True)
 
 # [===================================================================================================]
 
 # TEST 3: 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 10000 Observations
 # Multi Root Tree
 
-dataset_03 = pd.read_csv("data/dependent_datasets/dependent_data03.csv")
+dataset_03 = pd.read_csv("data/dependent_datasets/dependent_data030.csv")
 
 final_df = dependent_model_run(b_model, dataset_03, 0.2, 5, "Class", "Not Spam", "Spam")
 final_df.to_csv("results/dependent_results/dependent_results030.csv", index = True)
 
 # [===================================================================================================]
 
-dataset_04 = pd.read_csv("data/dependent_datasets/dependent_data04.csv")
+dataset_04 = pd.read_csv("data/dependent_datasets/dependent_data040.csv")
 
 # TEST 4: Ambivalence
 # With Test 3's Multi-Dag Tree
@@ -126,7 +126,7 @@ final_df.to_csv("results/dependent_results/dependent_results040.csv", index = Tr
 
 # [===================================================================================================]
 
-dataset_05 = pd.read_csv("data/dependent_datasets/dependent_data05.csv")
+dataset_05 = pd.read_csv("data/dependent_datasets/dependent_data050.csv")
 
 # TEST 5: Less Observations
 # 1 [Laplace] Smoothing, 0.6 vs 0.4 Feature Priors, 0.2 TT Split, 1000 Observations
@@ -138,7 +138,7 @@ final_df.to_csv("results/dependent_results/dependent_results050.csv", index = Tr
 
 # [===================================================================================================]
 
-dataset_06 = pd.read_csv("data/dependent_datasets/dependent_data06.csv")
+dataset_06 = pd.read_csv("data/dependent_datasets/dependent_data060.csv")
 
 # TEST 6: Poor Priors
 # With Test 3's Multi-Dag Tree
@@ -173,7 +173,7 @@ final_df2.to_csv("results/dependent_results/dependent_results072.csv", index = T
 
 # [===================================================================================================]
 
-dataset_08 = pd.read_csv("data/dependent_datasets/dependent_data08.csv")
+dataset_08 = pd.read_csv("data/dependent_datasets/dependent_data080.csv")
 
 # TEST 8: Larger Neutral Dependence Proportion
 # With Test 3's Multi-Dag Tree
@@ -184,7 +184,7 @@ final_df.to_csv("results/dependent_results/dependent_results080.csv", index = Tr
 
 # [===================================================================================================]
 
-dataset_09 = pd.read_csv("data/dependent_datasets/dependent_data09.csv")
+dataset_09 = pd.read_csv("data/dependent_datasets/dependent_data090.csv")
 
 # TEST 9: Poor Priors #2
 # With Test 3's Multi-Dag Tree
@@ -195,7 +195,7 @@ final_df.to_csv("results/dependent_results/dependent_results090.csv", index = Tr
 
 # [===================================================================================================]
 
-dataset_10 = pd.read_csv("data/dependent_datasets/dependent_data10.csv")
+dataset_10 = pd.read_csv("data/dependent_datasets/dependent_data100.csv")
 
 # TEST 10: Fit Priors Off
 # 0.1 vs 1 Smoothing
@@ -214,14 +214,14 @@ final_df2.to_csv("results/dependent_results/dependent_results102.csv", index = T
 
 # [===================================================================================================]
 
-dataset_11 = pd.read_csv("data/dependent_datasets/dependent_data11.csv")
+dataset_11 = pd.read_csv("data/dependent_datasets/dependent_data110.csv")
 
 # TEST 11: 0.1 Smoothing and Fit Priors True
 
 final_df = dependent_model_run(a_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
 final_df.to_csv("results/real_synthetic_analysis/dependent_results111.csv", index = True)
 
-# TEST 12: 1 Smoothing  and Fit Priors True
+# TEST 12: 1 Smoothing and Fit Priors True
 
 final_df = dependent_model_run(b_model, dataset_11, 0.2, 5, "Class", "Not Spam", "Spam")
 final_df.to_csv("results/real_synthetic_analysis/dependent_results112.csv", index = True)

@@ -217,10 +217,3 @@ b_model = make_pipeline(CountVectorizer(binary = True, min_df = 2),
 
 results = real_world_model_run(b_model, df["msg_content"], df["label"], 0.2, 13, "Clean", "Scam")
 results.to_csv("results/real_spam_results/4_stopwords_kept_discord_results.csv", index = True)
-
-print("Shape:", df.shape)
-print(df["label"].value_counts(dropna = False))
-print("Missing messages:", df["msg_content"].isna().sum())
-print("Empty messages:", df["msg_content"].str.strip().eq("").sum())
-print("Missing labels:", df["label"].isna().sum())
-print("Duplicate rows:", df.duplicated().sum())

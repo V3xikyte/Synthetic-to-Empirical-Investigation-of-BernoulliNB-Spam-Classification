@@ -8,6 +8,7 @@ from pgmpy.models import DiscreteBayesianNetwork
 # [===================================================================================================]
 
 # Returns the list of feature names that make up a proportions dictionary.
+
 # Used for the conditional independence proportion dictionaries
 
 # | class_proportions: The class_proportions nested dictionary within proportion_dictionaries/independent_proportions.py
@@ -128,5 +129,4 @@ def empirical_feature_priors(dataset):
     node: round(value, 4)
     for node, value in not_spam_empirical_priors.items()
 }
-
     return [spam_empirical_priors, not_spam_empirical_priors]
