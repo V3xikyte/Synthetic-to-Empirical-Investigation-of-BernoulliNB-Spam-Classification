@@ -327,7 +327,7 @@ However, this complexity should not be conflated with being sufficiently represe
 
 ### Dataset Origin and Scope
 
-[https://huggingface.co/datasets/wangyuancheng/discord-phishing-scam]
+[Discord Phishing Scam Dataset](https://huggingface.co/datasets/wangyuancheng/discord-phishing-scam)
 
 An empirical dataset called "Discord Phishing Scam Dataset" was obtained from Hugging Face to examine Bernoulli Naive Bayes performance in classifying scam-related messages. The dataset is titled around phishing and scams, but its documentation describes the classification task more broadly, as determining whether a Discord message is attempting to either scam or spam users. The positive class also includes phishing attempts, false giveaways, Discord Nitro-related scams, crypto-currency airdrops, credential stealers, and conventional spam bursts. Consequently, the task for classification is not restricted to phishing detection alone, but encompasses a broader category of potentially malicious or unsolicited communication.
 
